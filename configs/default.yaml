@@ -44,6 +44,7 @@ llm:
     qa_consolidate:   {model: *bulk, effort: low}
     qa_selfcontain:   {model: *bulk, effort: low}
     qa_entity:        {model: *bulk, effort: low}
+    qa_probe:         {model: *bulk, effort: low}       # paraphrase the held-out probe questions
     qa_synthesis:     {model: *reasoning, effort: medium}
     eval_draft:       {model: *reasoning, effort: medium}
     # The RAG answerer and the Executive's final answer must share model and effort.
@@ -63,6 +64,18 @@ chunking:
   min_tokens: 600
   max_tokens: 800
   overlap_tokens: 80
+
+memo_datagen:
+  pilot_doc: nvda-10k-fy2026-financials   # table-heavy: the hardest content to extract from
+  consolidation_max_pairs: 40   # input pairs per consolidation call (output capped at 40)
+  check_max_pairs: 20           # pairs per self-containment call (pilot: ~40 lost 7.6% of verdicts)
+  entity_max_pairs: 60          # input pairs per entity-surfacing call (output capped at 40)
+  crossdoc_anchors_per_doc: 20  # step 5 anchors sampled per document (caps the quadratic cost)
+  crossdoc_candidates: 20       # most similar pairs from other companies per anchor
+  near_duplicate_cosine: 0.90   # drop training questions this close to an eval/dev question
+  probe_size: 200
+  workers: 8
+  seed: 42
 
 retrieval:
   fusion_top_k: 25    # hybrid RRF candidates passed to the reranker

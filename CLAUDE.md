@@ -59,7 +59,8 @@ memo-rag-lab/
 │   └── gpu.py                # VRAM cap and guard
 ├── pipelines/
 │   ├── rag/   ingest.py (chunk → contextualize → index)  retrieve.py  answer.py  update.py
-│   └── memo/  1_generate_qa.py  2_train_lora.py  3_serve_eval.py  executive.py  memory.py  update.py  prompts/
+│   └── memo/  1_generate_qa.py  2_train_lora.py  3_serve_eval.py  executive.py  memory.py  update.py
+│                (synthesis prompts, units and estimates live in src/memo_rag_lab/memo/)
 ├── eval/      build_eval_set.py  validate_eval_set.py  run_eval.py  judge.py  baselines.py  report.py
 ├── scripts/   smoke_gpu.py  smoke_api.py  prepare_corpus.py  parse_corpus.py
 ├── tests/
@@ -105,6 +106,8 @@ uv run python pipelines/rag/update.py --doc-id nvda-10q-fy2027q2                
 uv run python pipelines/rag/update.py --pdf X.pdf --doc-id scratch-x <metadata> --table T --copy-from chunks   # test on a scratch table
 
 # System B
+uv run python pipelines/memo/1_generate_qa.py --pilot --dry-run   # steps 1-4 on one document + full projection
+uv run python pipelines/memo/1_generate_qa.py --pilot             # run the pilot
 uv run python pipelines/memo/1_generate_qa.py --dry-run
 uv run python pipelines/memo/2_train_lora.py
 uv run python pipelines/memo/3_serve_eval.py --questions data/dev_questions.json
@@ -221,6 +224,21 @@ Question schema:
 
 Official code: https://github.com/arunv3rma/MeMo (MIT). **Read its data-synthesis and evaluation prompts before writing ours**, adapt them with attribution, and check any protocol detail below against the repo, since this summary came from the paper text rather than the source.
 
+**Official repo, read 2026-12-02 (commit a679d32):** five steps exactly as below (1a direct, 1b indirect, 2 consolidation, 3 self-containment check then fix with the source chunk, 4 entity surfacing, 5 cross-doc "converging clues" and "parallel property"). Generation at temperature 1.1 / top_p 0.95, the check at 0.0; "hedges" are only duplicate requests against flaky vLLM servers. Consolidation and entity surfacing run over all of a document's pairs in one call; step 5 compares every anchor pair with all other documents' pairs in batches of 20, within evidence groups built from the benchmark questions. Training uses every surviving pair (steps 1-5) as user=question, assistant=answer, no system prompt, deduplicated on (doc, question), loss on answer tokens; their LoRA defaults are lr 4e-5 and 1 epoch (ours start at 2e-4, 3 epochs; tune on the probe set).
+
+**Our adaptation** (`src/memo_rag_lab/memo/`: `prompts.py` adapted with attribution, `datagen.py` units and resumable runner, `estimate.py` dry runs): chunks from `chunking.py` are the units; filing metadata replaces "document date"; prompts add company-and-period naming, "we/our" resolution and table-cell facts; instructions are cached system prompts and outputs are structured. Steps 2 and 4 run per section group (≤40 / ≤60 input pairs, ≤40 outputs), step 3 checks and fixes in one call per source chunk or group, and step 5 samples anchors per document with candidates chosen by bge-m3 similarity from other companies. Pilot document: `nvda-10k-fy2026-financials` (63 chunks, table-heavy). Step 5 and assembly (train.jsonl, probe set, near-duplicate filter against eval/dev questions) are built after the pilot.
+
+**Pilot, 2026-12-02 (prompts v1, `memo-datagen-pilot-20261202-155820`):** 377 calls, all `end_turn`, $0.53 (estimate $0.36), 459 s. Step 1: 1,661 pairs (44.4 direct + 18.9 indirect per 1K chunk tokens); step 2: 520 consolidated; step 3: 1,750 pass, 251 fixed (12%), 14 dropped (1%), **166 unchecked** (the checker skipped verdicts in ~40-pair batches); step 4: 379 entity pairs. Questions name NVIDIA 99-100%, company and period together 90%; in 789/790 direct answers every figure appears in the source chunk. Problems found and fixed in prompts v2: pairs about the filing's own structure ("where is X disclosed", "what does this table measure"); the checker dropping correctly computed derived figures; entity surfacing of line items instead of named entities; one consolidation relating two different kinds of measure. Step 3 now batches ≤20 pairs per call (`check_max_pairs`) with a retry pass for any pair left without a verdict. Estimator defaults are now the pilot's measured rates; recalibrated, it reproduces the pilot ($0.53, 1,663 / 513 / 408 pairs). Full-run projection with v2: steps 1-4 about $4.73 (ceiling $29.78), step 5 about $3.70, about 23K training pairs. Yields were measured on a table-heavy document; prose documents may differ.
+
+**Pilot rerun with prompts v2, 2026-12-02 (`memo-datagen-pilot-20261202-162935`):** $0.496, 424 calls all `end_turn`. Step 1: 1,606 pairs; step 2: 526; step 3: 1,884 pass, 204 fixed (10%), 44 dropped (2%: 22 navigation, 8 unsupported, 4 duplicates, 3 unrelated measures), **0 unchecked**; step 4: 212 entity pairs, now on named entities (products, segments, debt notes, lawsuits, laws, Groq) instead of line items. Step 5 (`memo/crossdoc.py`) and assembly (`memo/assemble.py`: exact dedup, bge-m3 near-duplicate filter at cosine 0.90 against eval and dev questions, stratified 200-pair paraphrased probe set, chat-format `train.jsonl`) are built and unit-tested; `--crossdoc` and `--assemble` each have a `--dry-run`.
+
+**Steps 1-4, all 8 documents, 2026-12-02 (`memo-datagen-20261202-163715` + the v2 pilot):** $3.34 total (estimate $4.73), 0 failed units, 0 unchecked pairs (retries recovered 15). 12,844 verified pairs + 2,045 entity pairs = 14,889. Business excerpts yield fewer pairs per token than financials and get many more step-3 rewrites (43-52% vs 10-14%), almost all adding the full company name or the fiscal period, or resolving "it/its"; facts unchanged. Drop rates 2-7%. Phase 3 API spend so far: $3.87 (incl. the superseded v1 pilot).
+**Step 5 dry run:** 160 Sonnet calls, $3.85 expected ($26.95 ceiling); nearest-neighbour candidates come from comparable items of other companies (segment costs, operating margins, cash flows).
+**Assembly dry run (before step 5):** 200 exact duplicates and **155 near-duplicates of eval/dev questions** (cosine ≥ 0.90, some word-for-word: Haiku and the Sonnet eval drafter phrase the same fact the same way) dropped, touching 28 eval/dev questions; 14,534 training pairs. The figures of 128/148 dropped pairs survive in kept pairs; the rest are mostly pre-computed combinations that mirror eval multi-hop answers (e.g. the 20.3% escrow ratio), so MeMo must compose those answers as RAG does. The README must state this filter and its effect.
+**Step 5, 2026-12-02 (`memo-crossdoc-20261202-173230`):** 160 anchors, 323 cross-document pairs (221 parallel-property comparisons, 102 converging clues; 2-4 documents each), all served by Sonnet 5.5, 0 failures, $2.18 (estimate $3.85). Known weakness: synthesising from pairs, not source text, inherits a candidate pair's rounding (e.g. AMD Data Center "$16.6 billion" instead of $16,635M).
+**Assembly, 2026-12-02:** 15,212 collected, 200 exact duplicates and 157 eval/dev near-duplicates dropped, **14,855 training pairs** (step 1: 9,263; step 2: 3,226; step 4: 2,045; step 5: 321) in `data/memo/train.jsonl`; 200-pair stratified probe set with Haiku paraphrases ($0.01) in `probe.jsonl`; counts and every dropped near-duplicate in `stats.json`. Under Qwen2.5's chat template: median 113 tokens per example, p99 233, max 344, so `max_seq_len` 512 truncates nothing; 1.8M tokens per epoch, 855K of them answer tokens. **Phase 3 data synthesis total: $6.06** (incl. the superseded v1 pilot).
+**Gotcha (transformers 5):** `apply_chat_template(..., tokenize=True)` returns a dict (`input_ids`, `attention_mask`), not a list; `len()` of it is 2. Render with `tokenize=False` and tokenize separately, or index `["input_ids"]`.
+
 ### `1_generate_qa.py`: five-step data pipeline
 
 1. Fact extraction per chunk: direct facts, then inferred facts (Haiku).
@@ -265,6 +283,8 @@ Default path: run the five-step pipeline on the addendum (with cross-document sy
 4. A corpus of a few hundred pages, against thousands of documents and around a million training pairs in the paper.
 5. Rubric metrics judged by Sonnet, against the paper's binary accuracy judged by Gemini.
 6. Updates by continued training with replay, against the paper's train-and-merge experiment.
+7. Data synthesis can't set temperature (paper: 1.1 for generation, 0.0 for the check); consolidation and entity surfacing run per section group, not per whole document, with capped outputs; the self-containment check and fix are one call per source chunk.
+8. Cross-document synthesis samples a capped number of anchors per document and picks candidates by embedding similarity from other companies, instead of comparing every pair within benchmark-question evidence groups (which would leak the eval set and grow quadratically).
 
 Also note the licence: `Qwen2.5-3B-Instruct` is under the non-commercial Qwen Research licence. `Qwen/Qwen3-4B-Instruct-2507` (Apache-2.0) is a config-level swap if that matters.
 
@@ -322,7 +342,7 @@ Work one phase at a time and meet its exit criteria before starting the next. Ti
 - [x] `update.py` works on a throwaway test PDF (not the real addendum) (2026-12-02: 19.4 s, $0.0011, scratch table dropped, 10-Q untouched)
 
 **Phase 3: System B**
-- [ ] Official MeMo prompts read; five-step generation piloted on one document, then run in full
+- [x] Official MeMo prompts read; five-step generation piloted on one document, then run in full (2026-12-02: 14,855 training pairs + 200-pair probe set, $6.06 in total)
 - [ ] QLoRA training complete, peak VRAM under 14 GB in the log, adapter in `models/`
 - [ ] Probe-set recall clearly above the base model
 - [ ] Three-stage protocol answers all 40 base questions; update path implemented

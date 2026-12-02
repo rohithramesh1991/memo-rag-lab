@@ -123,6 +123,19 @@ class MemoProtocolCfg(_Strict):
     memory_max_new_tokens: int
 
 
+class MemoDatagenCfg(_Strict):
+    pilot_doc: str
+    consolidation_max_pairs: int
+    check_max_pairs: int
+    entity_max_pairs: int
+    crossdoc_anchors_per_doc: int
+    crossdoc_candidates: int
+    near_duplicate_cosine: float
+    probe_size: int
+    workers: int
+    seed: int
+
+
 class Config(_Strict):
     models: ModelsCfg
     paths: PathsCfg
@@ -132,6 +145,7 @@ class Config(_Strict):
     retrieval: RetrievalCfg
     lora: LoraCfg
     memo_protocol: MemoProtocolCfg
+    memo_datagen: MemoDatagenCfg
 
     def route(self, name: str) -> RouteCfg:
         try:
