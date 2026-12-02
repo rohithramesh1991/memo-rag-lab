@@ -51,11 +51,14 @@ memo-rag-lab/
 ├── src/memo_rag_lab/         # shared library, installed editable
 │   ├── config.py  schemas.py  parsing.py
 │   ├── corpus.py             # manifest models, page maps, base/fresh split, PDF slicing
+│   ├── chunking.py           # structure-aware chunks (shared by RAG and MeMo)
+│   ├── textmatch.py          # quote normalisation for validators and hit rates
+│   ├── rag/                  # contextualize.py  index.py  retrieve.py (System A library)
 │   ├── llm.py                # the only place that calls the Anthropic SDK
 │   ├── telemetry.py          # timed stages, peak VRAM, JSONL events
 │   └── gpu.py                # VRAM cap and guard
 ├── pipelines/
-│   ├── rag/   ingest.py  contextualize.py  index.py  retrieve.py  answer.py  update.py
+│   ├── rag/   ingest.py (chunk → contextualize → index)  retrieve.py  answer.py  update.py
 │   └── memo/  1_generate_qa.py  2_train_lora.py  3_serve_eval.py  executive.py  memory.py  update.py  prompts/
 ├── eval/      build_eval_set.py  validate_eval_set.py  run_eval.py  judge.py  baselines.py  report.py
 ├── scripts/   smoke_gpu.py  smoke_api.py  prepare_corpus.py  parse_corpus.py
@@ -92,8 +95,14 @@ uv run python eval/build_eval_set.py --finalize   # data/eval_selection.yaml -> 
 uv run python eval/validate_eval_set.py --strict data/eval_questions.json data/dev_questions.json
 
 # System A
-uv run python pipelines/rag/ingest.py
-uv run python pipelines/rag/update.py --pdf data/fresh_pdfs/<file>.pdf
+uv run python pipelines/rag/ingest.py --dry-run     # chunk (local) + contextualization cost estimate
+uv run python pipelines/rag/ingest.py               # chunk → Haiku contexts → LanceDB index
+uv run python pipelines/rag/ingest.py --raw-only    # no-context ablation table, no API calls
+uv run python pipelines/rag/retrieve.py --questions data/dev_questions.json [--raw]   # hit rates @25/@5
+uv run python pipelines/rag/answer.py --dry-run --questions data/dev_questions.json --questions data/eval_questions.json
+uv run python pipelines/rag/answer.py --questions data/dev_questions.json --show   # --show on dev only
+uv run python pipelines/rag/update.py --doc-id nvda-10q-fy2027q2                   # the update experiment
+uv run python pipelines/rag/update.py --pdf X.pdf --doc-id scratch-x <metadata> --table T --copy-from chunks   # test on a scratch table
 
 # System B
 uv run python pipelines/memo/1_generate_qa.py --dry-run
@@ -190,11 +199,23 @@ Question schema:
 
 1. **Parse** with Docling on CUDA to markdown, tables kept as markdown tables, with a page map so every span resolves to a page. Done by `scripts/parse_corpus.py` through `memo_rag_lab.parsing`, cached under `data/parsed/<split>/<doc_id>/` (`docling.json`, `pages.jsonl`, `document.md`, `meta.json`). No OCR (every page has a text layer), TableFormer accurate, compact tables (a third fewer characters), no HTML or underscore escaping so quotes match verbatim. Two cache versions: `CONVERT_VERSION` (GPU re-parse) and `EXPORT_VERSION` (re-render from `docling.json` in seconds). Measured 2026-12-02: 242 pages in about 4 minutes, peak VRAM 0.9 GiB, text coverage 99-103% of the PDF text layer. Docling assigns a paragraph that crosses a page break to one page, so a quote's page can be one off from the PDF: validators allow ±1 page.
 2. **Chunk** by heading structure, about 600-800 tokens with light overlap for prose. A table is never split from its caption or header row; oversized tables split by row groups with the header repeated. Excerpts can be non-contiguous, and a range often opens with the tail of an earlier note, so never merge text across a page-range gap (a jump in the excerpt's `page_map`). Metadata: `doc_id`, company, fiscal year, section path, page range, `is_table`.
+   - Implemented in `chunking.py` over `docling.json`; token counts use the bge-m3 tokenizer. Docling marks every heading level 1, so the hierarchy is inferred from heading text (Item / MD&A / Risk Factors = major; Note N, "Risks Related to", statements = sub; else minor), with company prefixes and "(Continued)" running headers stripped. Sections under 200 tokens merge with the next; short text after a table (footnotes) stays with it; the section path resets at a page-range gap. Result 2026-12-02: 439 chunks (129 with tables), 236K tokens, prose median ~670 tokens.
 3. **Contextualize** each chunk with Haiku: whole document as cached prefix, then a 50-100 token context naming the company, period, section, and what a table measures. Store `text` and `contextualized_text` separately.
+   - `rag/contextualize.py`: route `contextualize` capped at `max_tokens: 1000`; each document's first call runs alone to write the cache, and the run stops that document if the second call reads nothing from it. Per-chunk results in `contexts.jsonl` (resumable, keyed by chunk text hash). Dry run 2026-12-02: 439 calls, about $0.29 expected, $0.56 ceiling.
+   - Run 2026-12-02: 439/439 contexts, 0 refusals or fallbacks, **$0.286**, whole ingest 110 s. Cache confirmed: one write per document, every later call read the full document prefix (17.4M cache-read tokens). Contexts median 54 words, ~145 output tokens.
 4. **Index** in LanceDB: bge-m3 vectors (normalised, fp16) and a BM25 full-text index, both over `contextualized_text`.
+   - Tables: `chunks` (System A) and `chunks_raw` (ablation, no contexts). Exact vector search, BM25 with stemming and stop words. 439 rows embed in about 7 s, peak VRAM 1.4 GiB.
 5. **Retrieve** hybrid with RRF fusion to the top 25, rerank with `bge-reranker-large`, keep the top 5. Run the cross-encoder in our own code so its latency is attributable.
+   - **Decision:** `bge-reranker-large` reads at most 512 tokens per pair, less than a chunk (up to 800) plus its context. Instead of truncating (which hides the tail of long chunks, often the table rows asked about), each chunk is scored as overlapping windows that each carry the chunk's context, and the chunk keeps its best window's score (MaxP). The README must state this.
+   - Dev set (9 base questions, 14 facts), 2026-12-02: no-context table fact recall 79% @25, 57% @5 (p50 436 ms); contextualized table **100% @25, 71% @5** (p50 570 ms; contexts lengthen every rerank window). Top-5 misses are all cross-company multi-hop questions, where two companies' facts compete for five slots. Dev-set numbers only; nine questions are a tuning signal, not a result.
 6. **Answer** with Sonnet from the 5 chunks only, with `[doc_id p.N]` citations and an explicit "not found in the provided documents" when the chunks don't contain the answer.
+   - `rag/answer.py`: structured `FinalAnswer` (`answer`, `abstained`), shared with the MeMo Executive's final answer. The prompt shows chunk text with a `[page N]` line wherever a source page begins (from `Chunk.page_spans`) plus doc_id, company, fiscal period and section; it does **not** show the Haiku contexts, so answers rest on filing text. Citations are checked against the pages shown; any outside them are recorded as invalid. Records go to `results/runs/rag-answer-*/answers.jsonl` with retrieval and generation timings.
+   - Dry run 2026-12-02 (49 base questions: 9 dev + 40 eval): ~4,900 input tokens per question, about $0.62 expected, $8.32 ceiling (the shared route's 16,000 max_tokens).
+   - Dev run 2026-12-02 (9 base questions, `rag-answer-20261202-150749`): $0.098, 0 failures or fallbacks, 14 citations all within the pages shown, end-to-end p50 2.8 s / p95 4.0 s. Informal read: 7 correct; 1 approximately correct (dev-mh-04: used AMD's rounded "$1.3 billion" from MD&A, total $3,750M vs gold $3,766M, and said it was approximate); 1 honest abstention (dev-mh-03: the AMD debt fact was in the top 25 but not the top 5 — the cross-company slot competition, producing an abstention rather than a guess).
+   - **Facts repeat across sections of a 10-K** (MD&A, notes, statements). Only 8/14 gold evidence pages were cited, yet every one of the other 6 cited pages contains the cited figure. So: judge citation accuracy as "the cited page supports the claim", never "matches the gold page"; and treat the quote-based retrieval hit rates as lower bounds (a chunk stating the same fact elsewhere counts as a miss). The judge rubric must also decide how to treat answers built on a source's own rounded figure.
 7. **Update** (`update.py`): parse, chunk, contextualize, embed and append one new PDF, refresh the full-text index, and time and cost the whole thing.
+   - Always re-parses from the PDF; `append_docs` deletes the document's old rows first, so a rerun replaces rather than duplicates. Refuses base documents and ad-hoc ids that collide with the manifest. `--table/--copy-from` updates a scratch copy for testing.
+   - Throwaway test 2026-12-02 (NVIDIA 10-K pp. 46-47, not in the corpus, on a scratch table since dropped): 2 pages → 5 chunks, 19.4 s total (parse 8.7 s incl. Docling model load, chunk 1.8 s, contextualize 3.4 s, index 5.6 s), $0.0011. A question on page 46 (Rule 10b5-1 plans) went from no relevant chunk to the new chunk at rank 1 (rerank 0.999). Rerun replaced 5 rows, reused contexts at $0.
 
 ## System B: MeMo (`pipelines/memo/`)
 
@@ -295,10 +316,10 @@ Work one phase at a time and meet its exit criteria before starting the next. Ti
 - [x] 50 eval and ~12 dev questions drafted, validated, and signed off by the user (2026-12-02: 102 candidates for $2.45; 62 selected in `data/eval_selection.yaml`, 12 dropped with reasons; both files pass `--strict` with all 95 quotes exact; calculated answers recomputed; signed off by the user 2026-12-02)
 
 **Phase 2: System A**
-- [ ] Chunking, contextualization (cache hits confirmed), LanceDB hybrid index
-- [ ] Retrieve, rerank, answer; all 40 base questions answered end to end
-- [ ] Gold-evidence hit rate at 25 and at 5 on the dev set; ingest time and cost in the ledger
-- [ ] `update.py` works on a throwaway test PDF (not the real addendum)
+- [x] Chunking, contextualization (cache hits confirmed), LanceDB hybrid index (2026-12-02: 439 chunks, $0.286, cache reads confirmed on every document)
+- [x] Retrieve, rerank, answer; all 40 base questions answered end to end (2026-12-02, `rag-answer-20261202-151316`: 40/40 answered, 1 abstention, 0 refusals/truncations/fallbacks, 65 citations all within the pages shown, end-to-end p50 2.57 s / p95 3.91 s, $0.460. Mechanics only: not judged, answers not inspected, nothing tuned on them. The official scored run is Phase 4.)
+- [x] Gold-evidence hit rate at 25 and at 5 on the dev set; ingest time and cost in the ledger (100% / 71% vs 79% / 57% without contexts; ingest 110 s, $0.286 in `results/runs/ingest-20261202-143437`)
+- [x] `update.py` works on a throwaway test PDF (not the real addendum) (2026-12-02: 19.4 s, $0.0011, scratch table dropped, 10-Q untouched)
 
 **Phase 3: System B**
 - [ ] Official MeMo prompts read; five-step generation piloted on one document, then run in full

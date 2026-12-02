@@ -37,6 +37,7 @@ index/*
 results/runs/smoke-*/
 results/runs/corpus-*/
 results/runs/parse-*/
+results/runs/ingest-dry-*/
 
 # Editors / OS
 .vscode/

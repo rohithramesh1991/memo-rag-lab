@@ -145,6 +145,19 @@ def test_text_skips_thinking_blocks_and_logs_event(tel):
     assert event["served_model"] == SONNET and event["cost_usd"] == pytest.approx(r.cost_usd)
 
 
+def test_log_fields_tag_telemetry_but_never_reach_the_api(tel):
+    client = FakeClient(_msg("ok"))
+    LLM(load_config(), telemetry=tel, client=client).call(
+        "contextualize",
+        [{"role": "user", "content": "q"}],
+        log_fields={"doc_id": "d1", "chunk_id": "c1"},
+    )
+    (req,) = client.requests
+    assert "doc_id" not in req and "chunk_id" not in req and "log_fields" not in req
+    (event,) = read_events(tel.path)
+    assert event["doc_id"] == "d1" and event["chunk_id"] == "c1"
+
+
 def test_structured_output_is_sent_and_parsed(tel):
     client = FakeClient(_msg('{"year": 2025}'))
     r = LLM(load_config(), telemetry=tel, client=client).call(

@@ -220,14 +220,15 @@ class LLM:
         stage: str = "query",
         step: str | None = None,
         question_id: str | None = None,
+        log_fields: dict[str, Any] | None = None,
         **extra: Any,
     ) -> LLMResult:
         """Send one request on a named route.
 
-        ``run_system``, ``stage``, ``step`` and ``question_id`` tag the telemetry event.
-        ``extra`` passes other Messages API fields through (``cache_control``,
-        ``stop_sequences``, ``metadata``...). API errors propagate after the SDK's retries
-        and are logged to telemetry first.
+        ``run_system``, ``stage``, ``step``, ``question_id`` and ``log_fields`` tag the
+        telemetry event only; they are never sent to the API. ``extra`` passes other Messages
+        API fields through (``cache_control``, ``stop_sequences``, ``metadata``...). API errors
+        propagate after the SDK's retries and are logged to telemetry first.
         """
         req = self._request(route, messages, system, output_format, extra)
         tags = {
@@ -235,6 +236,7 @@ class LLM:
             "stage": stage,
             "step": step or route,
             "question_id": question_id,
+            **(log_fields or {}),
         }
         t0 = time.perf_counter()
         try:

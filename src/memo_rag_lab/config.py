@@ -89,6 +89,12 @@ class RetrievalCfg(_Strict):
     fusion_top_k: int
     rerank_top_k: int
     rrf_k: int
+    table: str
+    raw_table: str
+    embed_batch_size: int
+    rerank_max_length: int
+    rerank_window_overlap: float
+    rerank_batch_size: int
 
 
 class LoraCfg(_Strict):

@@ -44,6 +44,17 @@ class DraftBatch(BaseModel):
     questions: list[QuestionDraft]
 
 
+class FinalAnswer(BaseModel):
+    """A system's answer to an eval question (RAG answerer; MeMo Executive's final answer)."""
+
+    answer: str = Field(
+        description="Direct answer first, then brief support. For RAG, every fact carries an "
+        "inline [doc_id p.N] citation. When abstaining, exactly: Not found in the provided "
+        "documents."
+    )
+    abstained: bool = Field(description="True only when the answer cannot be given at all")
+
+
 class Question(QuestionDraft):
     id: str
     draft_id: str | None = None  # provenance: the candidate it was selected from

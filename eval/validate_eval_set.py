@@ -25,7 +25,6 @@ from __future__ import annotations
 import json
 import re
 import sys
-import unicodedata
 from pathlib import Path
 from typing import Annotated
 
@@ -34,26 +33,14 @@ import typer
 from memo_rag_lab.config import load_config
 from memo_rag_lab.corpus import load_manifest
 from memo_rag_lab.parsing import load_pages
+from memo_rag_lab.textmatch import loose, ws
 
 PAGE_TOLERANCE = 1
 MAX_QUOTE_WORDS = 60  # the drafting prompt asks for 5-40; table rows can run longer
 DUPLICATE_JACCARD = 0.7
 
-_WS = re.compile(r"\s+")
-_FOLD = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-",
-                       "—": "-", "−": "-", " ": " "})  # fmt: skip
-_MD = re.compile(r"[*#_`|]")
 _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 _PERIOD = re.compile(r"\bfiscal\b|\bFY\s?\d{2,4}\b|\bquarter\b|\b20\d\d\b", re.IGNORECASE)
-
-
-def ws(s: str) -> str:
-    return _WS.sub(" ", s).strip()
-
-
-def loose(s: str) -> str:
-    s = unicodedata.normalize("NFKC", s).translate(_FOLD).lower()
-    return _WS.sub("", _MD.sub("", s))
 
 
 def numbers(s: str) -> set[str]:

@@ -38,7 +38,7 @@ import yaml
 from memo_rag_lab.config import load_config, load_pricing
 from memo_rag_lab.corpus import Doc, load_manifest
 from memo_rag_lab.llm import LLM, Usage, cost_usd
-from memo_rag_lab.parsing import load_pages
+from memo_rag_lab.parsing import render_tagged
 from memo_rag_lab.schemas import DraftBatch, Question, QuestionDraft
 from memo_rag_lab.telemetry import Telemetry, new_run_id
 
@@ -164,14 +164,7 @@ def build_jobs() -> list[Job]:
 
 
 def render_doc(doc: Doc) -> str:
-    head = (
-        f'<document doc_id="{doc.doc_id}" company="{doc.company}" form="{doc.form}" '
-        f'fiscal_period="{doc.fiscal_period}" period_end="{doc.period_end}" title="{doc.title}">'
-    )
-    body = "\n".join(
-        f'<page number="{p.source_page}">\n{p.markdown}\n</page>' for p in load_pages(doc)
-    )
-    return f"{head}\n{body}\n</document>"
+    return render_tagged(doc)
 
 
 def build_messages(job: Job) -> list[dict]:

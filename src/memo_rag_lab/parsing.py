@@ -93,6 +93,21 @@ def render_document(pages: list[ParsedPage]) -> str:
     return "\n\n".join(f"<!-- page {p.source_page} -->\n\n{p.markdown}" for p in pages) + "\n"
 
 
+def render_tagged(doc: Doc, cfg: Config | None = None) -> str:
+    """The whole document as it goes into a prompt: metadata attributes and page-tagged markdown.
+
+    Deterministic, so it can serve as a cached prompt prefix.
+    """
+    head = (
+        f'<document doc_id="{doc.doc_id}" company="{doc.company}" form="{doc.form}" '
+        f'fiscal_period="{doc.fiscal_period}" period_end="{doc.period_end}" title="{doc.title}">'
+    )
+    body = "\n".join(
+        f'<page number="{p.source_page}">\n{p.markdown}\n</page>' for p in load_pages(doc, cfg)
+    )
+    return f"{head}\n{body}\n</document>"
+
+
 def build_converter(num_threads: int = 8):
     """A Docling PDF converter on CUDA: text layer (no OCR) plus TableFormer in accurate mode."""
     from docling.datamodel.accelerator_options import AcceleratorDevice, AcceleratorOptions

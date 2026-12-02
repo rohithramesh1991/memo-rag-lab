@@ -39,7 +39,7 @@ llm:
   routes:
     smoke_reasoning:  {model: *reasoning, effort: low}
     smoke_bulk:       {model: *bulk, effort: low}
-    contextualize:    {model: *bulk, effort: low}
+    contextualize:    {model: *bulk, effort: low, max_tokens: 1000}   # 50-100 token output; caps cost
     qa_extract:       {model: *bulk, effort: low}
     qa_consolidate:   {model: *bulk, effort: low}
     qa_selfcontain:   {model: *bulk, effort: low}
@@ -68,6 +68,12 @@ retrieval:
   fusion_top_k: 25    # hybrid RRF candidates passed to the reranker
   rerank_top_k: 5     # chunks given to the answerer
   rrf_k: 60
+  table: chunks             # LanceDB table over contextualized_text (System A)
+  raw_table: chunks_raw     # ablation: the same chunks without Haiku contexts
+  embed_batch_size: 16
+  rerank_max_length: 512    # bge-reranker-large's hard input limit (query + passage)
+  rerank_window_overlap: 0.25  # long chunks are scored as overlapping windows; best window wins
+  rerank_batch_size: 32
 
 lora:
   r: 16
