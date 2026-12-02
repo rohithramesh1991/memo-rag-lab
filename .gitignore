@@ -1,0 +1,45 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Data: PDFs, parsed text and training data never get committed.
+*.pdf
+data/raw_pdfs/*
+data/fresh_pdfs/*
+data/parsed/*
+data/memo/*
+# Eval drafts are intermediate; only the reviewed eval_questions.json / dev_questions.json are committed.
+data/eval_drafts/
+!data/raw_pdfs/.gitkeep
+!data/fresh_pdfs/.gitkeep
+!data/parsed/.gitkeep
+!data/memo/.gitkeep
+**/train.jsonl
+
+# Model artifacts and indexes
+models/*
+!models/.gitkeep
+index/*
+!index/.gitkeep
+
+# Smoke-test and corpus-prep runs are local only; real run summaries under results/ are committed.
+results/runs/smoke-*/
+results/runs/corpus-*/
+results/runs/parse-*/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

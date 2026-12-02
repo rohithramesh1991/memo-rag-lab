@@ -1,0 +1,99 @@
+# Which drafted candidates become the eval and dev sets.
+#
+# Source: data/eval_drafts/candidates.json (eval/build_eval_set.py, run 2026-12-02).
+# Proposed by Claude, pending the user's review and sign-off. Edit freely: move ids between
+# lists, swap in a spare, or drop one; then rebuild the final files with
+#     uv run python eval/build_eval_set.py --finalize
+# Ids are assigned in list order: eval sh-001.., mh-001.., fr-001..; dev dev-sh-01.., etc.
+#
+# Selection principles: 5 single-hop questions per company; multi-hop split 10 within-company /
+# 10 cross-company; fresh has 3 questions that also need the 10-K; widely reported headline facts
+# (NVIDIA H20 charge, AMD-OpenAI 6 GW deal, Intel-NVIDIA $5B placement) kept out of the eval set;
+# dev questions do not reuse an eval question's exact facts where avoidable.
+
+eval:
+  single_hop:
+    - single-nvda-10k-fy2026-business-02
+    - single-nvda-10k-fy2026-business-05
+    - single-nvda-10k-fy2026-financials-01
+    - single-nvda-10k-fy2026-financials-03
+    - single-nvda-10k-fy2026-financials-05
+    - single-amd-10k-fy2025-business-03
+    - single-amd-10k-fy2025-business-05
+    - single-amd-10k-fy2025-financials-01
+    - single-amd-10k-fy2025-financials-03
+    - single-amd-10k-fy2025-financials-05
+    - single-intc-10k-fy2025-business-01
+    - single-intc-10k-fy2025-business-03
+    - single-intc-10k-fy2025-financials-02
+    - single-intc-10k-fy2025-financials-03
+    - single-intc-10k-fy2025-financials-05
+    - single-avgo-10k-fy2025-business-02
+    - single-avgo-10k-fy2025-business-05
+    - single-avgo-10k-fy2025-financials-01
+    - single-avgo-10k-fy2025-financials-03
+    - single-avgo-10k-fy2025-financials-05
+  multi_hop:
+    - multi-within-nvda-10k-fy2026-01
+    - multi-within-nvda-10k-fy2026-02
+    - multi-within-nvda-10k-fy2026-06
+    - multi-within-amd-10k-fy2025-01
+    - multi-within-amd-10k-fy2025-03
+    - multi-within-intc-10k-fy2025-04
+    - multi-within-intc-10k-fy2025-05
+    - multi-within-avgo-10k-fy2025-01
+    - multi-within-avgo-10k-fy2025-02
+    - multi-within-avgo-10k-fy2025-03
+    - multi-cross-financials-01
+    - multi-cross-financials-02
+    - multi-cross-financials-03
+    - multi-cross-financials-04
+    - multi-cross-financials-05
+    - multi-cross-financials-07
+    - multi-cross-financials-09
+    - multi-cross-business-01
+    - multi-cross-business-04
+    - multi-cross-business-06
+  fresh:
+    - fresh-only-01
+    - fresh-only-03
+    - fresh-only-05
+    - fresh-only-07
+    - fresh-only-08
+    - fresh-only-10
+    - fresh-only-12
+    - fresh-combined-03
+    - fresh-combined-04
+    - fresh-combined-06
+
+dev:
+  single_hop:
+    - single-nvda-10k-fy2026-financials-02
+    - single-amd-10k-fy2025-business-02
+    - single-intc-10k-fy2025-financials-04
+    - single-avgo-10k-fy2025-business-03
+  multi_hop:
+    - multi-within-nvda-10k-fy2026-05
+    - multi-within-avgo-10k-fy2025-06
+    - multi-cross-financials-06
+    - multi-cross-financials-08
+    - multi-cross-business-03
+  fresh:
+    - fresh-only-06
+    - fresh-only-09
+    - fresh-combined-02
+
+dropped:
+  multi-within-intc-10k-fy2025-01: uses one fact (a single table row), so it is not multi-hop
+  single-avgo-10k-fy2025-financials-02: garbled question ("net revenue of the segment's operating income")
+  single-avgo-10k-fy2025-financials-04: duplicate of single-avgo-10k-fy2025-business-04
+  multi-within-amd-10k-fy2025-02: convoluted wording; repeats single-amd-10k-fy2025-financials-03
+  multi-within-nvda-10k-fy2026-03: convoluted wording ("combined ... expressed as a net effect")
+  multi-within-intc-10k-fy2025-02: convoluted wording with instructions inside the question
+  multi-cross-business-05: rambling two-part question with a long text answer, hard to grade
+  multi-cross-financials-10: gold answer contradicts itself (facts are right; Broadcom had $1,913M more)
+  fresh-combined-01: duplicate of fresh-only-12
+  fresh-combined-05: the question states both figures it asks about
+  fresh-combined-07: the question states the 10-Q figure, so the 10-K alone answers it
+  fresh-combined-09: the question states the 10-Q figure, so the 10-K alone answers it
+# Every other candidate is a valid spare, not selected.

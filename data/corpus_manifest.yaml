@@ -1,0 +1,194 @@
+# Corpus manifest for memo-rag-lab.
+#
+# Edit filings and excerpt page ranges here, then run
+#     uv run python scripts/prepare_corpus.py
+# to slice each excerpt from its downloaded filing and fill in n_pages, source_n_pages and the
+# SHA-256 fields. That script rewrites this file: keep remarks in `notes`, not in comments.
+#
+# Page numbers are 1-indexed pages of the downloaded PDF (source_file), not printed page labels.
+# split: base = the corpus both systems index and train on. fresh = held out until the update
+# experiment; it must stay out of every index, training file and prompt before then.
+
+version: 1
+filings:
+- filing_id: nvda-10k-fy2026
+  company: NVIDIA Corporation
+  ticker: NVDA
+  form: 10-K
+  fiscal_year: 2026
+  fiscal_period: FY2026
+  period_end: 2026-01-25
+  filed: 2026-02-25
+  split: base
+  source_file: data/raw_pdfs/nvidia_10k.pdf
+  source_url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm
+  accession: 0001045810-26-000021
+  notes: Fiscal year ends on the last Sunday of January, so FY2026 ran to 2026-01-25. The financial statements
+    sit under Item 15 (Part IV), not Item 8. Printed page labels equal PDF page numbers.
+  source_n_pages: 93
+  source_sha256: a056b59e4170c0123217a8e861a39af4a4a48d2df0d27b641017a618a280a396
+  excerpts:
+  - doc_id: nvda-10k-fy2026-business
+    title: NVIDIA FY2026 10-K, Business and Risk Factors
+    sections:
+    - Item 1. Business
+    - Item 1A. Risk Factors
+    - Item 1B. Unresolved Staff Comments; Item 1C. Cybersecurity
+    pages: 4-32
+    n_pages: 29
+    sha256: 7cef7ddf9a34e13195baab4cf066e5ee8de489fa655d7570a3c3687b47c72637
+  - doc_id: nvda-10k-fy2026-financials
+    title: NVIDIA FY2026 10-K, MD&A and selected financial statements
+    sections:
+    - Items 2-5. Properties, Legal Proceedings, Market for Common Equity (repurchases, dividends)
+    - Item 7. Management's Discussion and Analysis
+    - Item 7A. Quantitative and Qualitative Disclosures about Market Risk
+    - Consolidated statements of income, comprehensive income, balance sheets, shareholders' equity, cash
+      flows
+    - Note 2 Groq; Note 3 Stock-Based Compensation
+    - Notes 9-12 Balance Sheet Components, Derivatives, Debt, Commitments and Contingencies
+    - Notes 14-16 Shareholders' Equity, Employee Retirement Plans, Segment Information
+    pages: 33-45, 51-55, 61-62, 67-72, 76-79
+    n_pages: 30
+    sha256: aece5a5d496ba4e1e1bd2bfdc1f6de4616a6b28f565dce90aa2832861353336b
+- filing_id: amd-10k-fy2025
+  company: Advanced Micro Devices, Inc.
+  ticker: AMD
+  form: 10-K
+  fiscal_year: 2025
+  fiscal_period: FY2025
+  period_end: 2025-12-27
+  filed: 2026-02-04
+  split: base
+  source_file: data/raw_pdfs/amd_10k.pdf
+  source_url: null
+  accession: null
+  notes: Printed page label = PDF page - 3. Risk Factors are cut after the Operational and Technology
+    Risks category (PDF p33); the Legal and Regulatory, M&A, and General risk categories are not in the
+    corpus.
+  source_n_pages: 154
+  source_sha256: b38e61bfeb17c63e82741a61b8e416ddeac05259fbae5de047159f335e32e7a8
+  excerpts:
+  - doc_id: amd-10k-fy2025-business
+    title: AMD FY2025 10-K, Business and Risk Factors (part)
+    sections:
+    - Item 1. Business
+    - Item 1A. Risk Factors (summary; Economic and Strategic; Operational and Technology)
+    pages: 4-33
+    n_pages: 30
+    sha256: b474748789d0b25cc5e1fa9e648ce25a17af92434d4a13bc992bd9675088a20a
+  - doc_id: amd-10k-fy2025-financials
+    title: AMD FY2025 10-K, MD&A and selected financial statements
+    sections:
+    - Item 7. Management's Discussion and Analysis
+    - Item 7A. Quantitative and Qualitative Disclosure about Market Risk
+    - Consolidated statements of operations, comprehensive income, balance sheets, stockholders' equity,
+      cash flows
+    - Note 3 Supplemental Financial Statement Information; Note 4 Segment Reporting; Note 5 Acquisitions
+      and Divestitures
+    - Notes 9-12 Debt, Leases, Concentrations of Credit Risk, Commitments and Contingencies
+    pages: 50-66, 72-77, 82-85
+    n_pages: 27
+    sha256: f0af9137f430b335f3ba7605a256a7c9b59462c6b346a3f3284ba7dfaf7f4c6a
+- filing_id: intc-10k-fy2025
+  company: Intel Corporation
+  ticker: INTC
+  form: 10-K
+  fiscal_year: 2025
+  fiscal_period: FY2025
+  period_end: 2025-12-27
+  filed: 2026-01-23
+  split: base
+  source_file: data/raw_pdfs/intel_10k.pdf
+  source_url: null
+  accession: null
+  notes: Intel uses a non-standard 10-K layout (MD&A comes before Risk Factors); the Form 10-K cross-reference
+    index is on PDF p118. Printed page label = PDF page - 2.
+  source_n_pages: 149
+  source_sha256: c45b896d02b82b0052470e522d03095575e208c6b6e1e1620f02cd50057e57e7
+  excerpts:
+  - doc_id: intc-10k-fy2025-business
+    title: Intel FY2025 10-K, Business and Risk Factors
+    sections:
+    - Overview, Our Strategy, Our Business (Item 1)
+    - Risk Factors (Item 1A)
+    pages: 5-19, 39-53
+    n_pages: 30
+    sha256: 44039cd51046987597940b0fcb66dfbc841d0f076d5aa07b6297bacb946e4f75
+  - doc_id: intc-10k-fy2025-financials
+    title: Intel FY2025 10-K, MD&A and selected financial statements
+    sections:
+    - Management's Discussion and Analysis (overview, segment results, consolidated results, liquidity
+      and cash flows)
+    - Consolidated statements of operations, comprehensive income (loss), balance sheets, cash flows
+    - Note 3 Operating Segments; Note 4 Non-Controlling Interests
+    - Note 13 Borrowings
+    pages: 20-34, 62-65, 74-78, 93-95
+    n_pages: 27
+    sha256: 7ca829a9122afedca0d00816b0a5cff9c90b5cf6b810a52d3d0a3f8f27ce6fdf
+- filing_id: avgo-10k-fy2025
+  company: Broadcom Inc.
+  ticker: AVGO
+  form: 10-K
+  fiscal_year: 2025
+  fiscal_period: FY2025
+  period_end: 2025-11-02
+  filed: 2025-12-18
+  split: base
+  source_file: data/raw_pdfs/broadcom_10k.pdf
+  source_url: null
+  accession: null
+  notes: Fiscal year ended 2025-11-02. Printed page label = PDF page - 1 up to p46 and PDF page - 2 from
+    p48 (p47, the auditor's report, is unnumbered).
+  source_n_pages: 113
+  source_sha256: eeab6d8de58086992fb302ad6e5f7ec6f453e2c754c38a6e17a2a99fceeb1a17
+  excerpts:
+  - doc_id: avgo-10k-fy2025-business
+    title: Broadcom FY2025 10-K, Business and Risk Factors
+    sections:
+    - Item 1. Business
+    - Item 1A. Risk Factors
+    - Item 1B. Unresolved Staff Comments; Item 1C. Cybersecurity
+    - Item 2. Properties; Item 3. Legal Proceedings
+    pages: 4-30
+    n_pages: 27
+    sha256: 42071d9d08164606724c69d2db7871e785d4bf228bda7b77ed63779dddbcbf93
+  - doc_id: avgo-10k-fy2025-financials
+    title: Broadcom FY2025 10-K, MD&A and selected financial statements
+    sections:
+    - Item 5. Market for Registrant's Common Equity (repurchases, dividends)
+    - Item 7. Management's Discussion and Analysis
+    - Item 7A. Quantitative and Qualitative Disclosures about Market Risk
+    - Consolidated balance sheets, statements of operations, comprehensive income, cash flows
+    - Note 3 Revenue from Contracts with Customers
+    - Note 10 Borrowings; Note 11 Stockholders' Equity
+    - Note 13 Segment Information; Note 14 Commitments and Contingencies
+    pages: 32-45, 49-52, 60-61, 76-82, 85-88
+    n_pages: 31
+    sha256: 3c3c04eef1ca72cdc3d6ee08ed444d13a51d7c64f84841cca07ae2454a656300
+- filing_id: nvda-10q-fy2027q2
+  company: NVIDIA Corporation
+  ticker: NVDA
+  form: 10-Q
+  fiscal_year: 2027
+  fiscal_period: Q2 FY2027
+  period_end: 2026-07-26
+  filed: 2026-08-26
+  split: fresh
+  source_file: data/fresh_pdfs/nvidia_latest_10q.pdf
+  source_url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+  accession: 0001045810-26-000075
+  notes: Second quarter of fiscal 2027 (quarter ended 2026-07-26). Held out until the update experiment.
+    Printed page labels equal PDF page numbers.
+  source_n_pages: 61
+  source_sha256: 160d966b72adcf9e63a68d6c52d323526311516fc28737043b79cd74f2e932db
+  excerpts:
+  - doc_id: nvda-10q-fy2027q2
+    title: NVIDIA Q2 FY2027 10-Q, financial statements, segments and MD&A
+    sections:
+    - Condensed consolidated statements of income; condensed consolidated balance sheets
+    - Note 13 Segment Information
+    - Item 2. Management's Discussion and Analysis (overview and results of operations)
+    pages: 3, 5, 21-23, 25-30
+    n_pages: 11
+    sha256: 14d67b597b4cdc97de83ce58985ffa1af8e9a8251f7a8c1c8d8548b96fdbf5a3

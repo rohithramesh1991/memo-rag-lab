@@ -1,0 +1,94 @@
+# Single source of truth for model IDs, paths and hyperparameters.
+# Scripts read everything from here through memo_rag_lab.config; never hard-code a model ID.
+
+models:
+  reasoning: &reasoning claude-sonnet-5-5   # RAG answerer, MeMo Executive, judge, cross-doc QA synthesis
+  bulk: &bulk claude-haiku-5-5              # chunk contexts, bulk QA generation
+  memory_base: Qwen/Qwen2.5-3B-Instruct     # MeMo memory model (4-bit QLoRA). Apache-2.0 swap: Qwen/Qwen3-4B-Instruct-2507
+  embedding: BAAI/bge-m3
+  reranker: BAAI/bge-reranker-large
+
+paths:  # relative to the repo root
+  raw_pdfs: data/raw_pdfs
+  fresh_pdfs: data/fresh_pdfs
+  parsed: data/parsed
+  memo_data: data/memo
+  manifest: data/corpus_manifest.yaml
+  eval_questions: data/eval_questions.json
+  dev_questions: data/dev_questions.json
+  eval_drafts: data/eval_drafts             # per-job Sonnet drafts and candidates.json (git-ignored)
+  eval_selection: data/eval_selection.yaml  # which candidates become eval / dev (committed)
+  models: models
+  index: index
+  runs: results/runs
+  pricing: configs/pricing.yaml
+
+# ---------------------------------------------------------------------------
+# Claude routes. Every llm.py call names a route; the route fixes model, effort and max_tokens.
+# No sampling parameters anywhere: temperature/top_p/top_k return a 400 on these models.
+# ---------------------------------------------------------------------------
+llm:
+  default_max_tokens: 16000
+  timeout_s: 600
+  max_retries: 4
+  # Server-side refusal fallback. Applied only to models listed here; Haiku 5.5 has none.
+  server_side_fallback:
+    beta: server-side-fallback-2026-07-01
+    mode: default
+    models: [*reasoning]
+  routes:
+    smoke_reasoning:  {model: *reasoning, effort: low}
+    smoke_bulk:       {model: *bulk, effort: low}
+    contextualize:    {model: *bulk, effort: low}
+    qa_extract:       {model: *bulk, effort: low}
+    qa_consolidate:   {model: *bulk, effort: low}
+    qa_selfcontain:   {model: *bulk, effort: low}
+    qa_entity:        {model: *bulk, effort: low}
+    qa_synthesis:     {model: *reasoning, effort: medium}
+    eval_draft:       {model: *reasoning, effort: medium}
+    # The RAG answerer and the Executive's final answer must share model and effort.
+    # The anchor makes that structural, and tests/test_config.py checks it.
+    rag_answer: &final_answer {model: *reasoning, effort: low}
+    executive_final: *final_answer
+    executive:        {model: *reasoning, effort: medium}
+    closed_book:      *final_answer
+    judge:            {model: *reasoning, effort: medium}
+
+gpu:
+  vram_cap_gb: 13.5   # hard per-process cap; a breach raises OOM instead of destabilising Windows
+  device: 0
+
+chunking:
+  target_tokens: 700
+  min_tokens: 600
+  max_tokens: 800
+  overlap_tokens: 80
+
+retrieval:
+  fusion_top_k: 25    # hybrid RRF candidates passed to the reranker
+  rerank_top_k: 5     # chunks given to the answerer
+  rrf_k: 60
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  per_device_batch_size: 2
+  grad_accum_steps: 8         # effective batch 16
+  learning_rate: 2.0e-4
+  lr_scheduler: constant_with_warmup
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  epochs: 3
+  max_seq_len: 512
+  seed: 42
+  save_steps: 200
+
+memo_protocol:
+  grounding_turns: 1
+  entity_turns: 7
+  answer_turns: 8
+  memory_temperature_grounding: 0.1   # local Qwen sampling (paper values); not sent to Claude
+  memory_temperature_answer: 0.3
+  memory_max_new_tokens: 256

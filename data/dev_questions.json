@@ -1,0 +1,278 @@
+[
+  {
+    "category": "single_hop",
+    "question": "What was NVIDIA's product warranty liability balance at the end of fiscal year 2026 (January 25, 2026), as shown in the accrued and other current liabilities table?",
+    "gold_answer": "$2,807 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Product warranty accrual was $2,807 million at Jan 25, 2026.",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 68,
+          "quote": "| Product warranty | 2,807 | 1,290 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-sh-01",
+    "draft_id": "single-nvda-10k-fy2026-financials-02"
+  },
+  {
+    "category": "single_hop",
+    "question": "As of December 27, 2025 (AMD's fiscal year 2025 year-end), approximately how many employees did AMD have in its global workforce?",
+    "gold_answer": "Approximately 31,000 employees",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "AMD had approximately 31,000 employees as of December 27, 2025.",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-business",
+          "page": 14,
+          "quote": "As of December 27, 2025, we had approximately 31,000 employees in our global workforce."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-sh-02",
+    "draft_id": "single-amd-10k-fy2025-business-02"
+  },
+  {
+    "category": "single_hop",
+    "question": "What was Intel's net cash provided by operating activities in fiscal year 2025 (ended December 27, 2025)?",
+    "gold_answer": "$9,697 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Net cash provided by operating activities was $9,697 million in 2025.",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 34,
+          "quote": "| Net cash provided by (used for) operating activities | $ 9,697 | $ 8,288 | $ 11,471 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-sh-03",
+    "draft_id": "single-intc-10k-fy2025-financials-04"
+  },
+  {
+    "category": "single_hop",
+    "question": "What was the total square footage of leased facilities in other countries (outside the United States) in excess of 100,000 square feet for Broadcom as of November 2, 2025, in its fiscal 2025 10-K?",
+    "gold_answer": "1,881,685 square feet",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Leased facilities in other countries totaled 1,881,685 square feet.",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-business",
+          "page": 30,
+          "quote": "| Leased facilities (b) | 735,706 | 1,881,685 | 2,617,391 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-sh-04",
+    "draft_id": "single-avgo-10k-fy2025-business-03"
+  },
+  {
+    "category": "multi_hop",
+    "question": "NVIDIA's fiscal year 2026 10-K states how many employees it had at year-end and how many were in R&D; using the R&D expense, what was the approximate R&D expense per R&D employee in fiscal 2026?",
+    "gold_answer": "About $0.6 million per R&D employee ($18,497 million / 31,000)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "About 31,000 of 42,000 employees were engaged in R&D",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-business",
+          "page": 11,
+          "quote": "As of the end of fiscal year 2026, we had approximately 42,000 employees in 38 countries; 31,000 were engaged in research and development and 11,000 were engaged in sales, marketing, operations, and administrative positions."
+        }
+      },
+      {
+        "fact": "R&D expense was $18,497 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 51,
+          "quote": "| Research and development | 18,497 | 12,914 | 8,675 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-mh-01",
+    "draft_id": "multi-within-nvda-10k-fy2026-05"
+  },
+  {
+    "category": "multi_hop",
+    "question": "In Broadcom's fiscal year 2025, what was the increase in stock-based compensation expense versus fiscal 2024, and how much of fiscal 2025 expense was attributable to the Two-Year Equity Awards?",
+    "gold_answer": "Total stock-based compensation rose $1,898 million ($7,568 million vs $5,670 million); $2,846 million related to the Two-Year Equity Awards.",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "Total stock-based compensation was $7,568 million in FY2025 and $5,670 million in FY2024",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 42,
+          "quote": "Total stock-based compensation expense was $7,568 million and $5,670 million for fiscal years 2025 and 2024, respectively."
+        }
+      },
+      {
+        "fact": "Two-Year Equity Awards expense was $2,846 million in FY2025",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 81,
+          "quote": "Stock-based compensation expense related to the Two-Year Equity Awards was $2,846 million for fiscal year 2025."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-mh-02",
+    "draft_id": "multi-within-avgo-10k-fy2025-06"
+  },
+  {
+    "category": "multi_hop",
+    "question": "By how many millions of dollars did NVIDIA's fiscal year 2026 total debt net carrying amount exceed AMD's fiscal 2025 total net debt?",
+    "gold_answer": "$5,246 million ($8,468 million for NVIDIA vs. $3,222 million for AMD)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "NVIDIA's net carrying amount of debt as of January 25, 2026 was $8,468 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 70,
+          "quote": "| Net carrying amount |  |  | 8,468 | 8,463 |"
+        }
+      },
+      {
+        "fact": "AMD's total debt (net) as of December 27, 2025 was $3,222 million",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 82,
+          "quote": "| Total debt (net) | 3,222 | 1,721 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-mh-03",
+    "draft_id": "multi-cross-financials-06"
+  },
+  {
+    "category": "multi_hop",
+    "question": "What was the combined capital returned via share repurchases under programs (not tax withholding) by AMD in 2025 and Broadcom in fiscal year 2025, in millions of dollars?",
+    "gold_answer": "$3,766 million ($1,316 million AMD + $2,450 million Broadcom)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "AMD's repurchases of common stock in 2025 were $1,316 million",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 65,
+          "quote": "| Repurchases of common stock | (1,316) | (862) | (985) |"
+        }
+      },
+      {
+        "fact": "Broadcom repurchased $2,450 million of common stock under its repurchase program in fiscal year 2025",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 52,
+          "quote": "| Repurchases of common stock - repurchase program | (2,450) | (7,176) | (5,824) |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-mh-04",
+    "draft_id": "multi-cross-financials-08"
+  },
+  {
+    "category": "multi_hop",
+    "question": "In their latest fiscal years (NVIDIA fiscal 2026, Broadcom fiscal 2025), what share of revenue did NVIDIA's two largest direct customers represent combined, and what share did Broadcom attribute to its top five end customers?",
+    "gold_answer": "NVIDIA: 22% + 14% = 36% of total revenue from two direct customers; Broadcom: approximately 40% from its top five end customers",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "NVIDIA fiscal 2026: one direct customer 22% and another 14% of total revenue",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-business",
+          "page": 23,
+          "quote": "For fiscal year 2026, sales to one direct customer represented 22% of total revenue and sales to another direct customer represented 14% of total revenue, all of which were primarily attributable to the Compute & Networking segment."
+        }
+      },
+      {
+        "fact": "Broadcom fiscal 2025: top five end customers about 40% of net revenue",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-business",
+          "page": 16,
+          "quote": "We believe aggregate sales, through all channels, to our top five end customers accounted for approximately 40% of our net revenue for fiscal year 2025."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-mh-05",
+    "draft_id": "multi-cross-business-03"
+  },
+  {
+    "category": "fresh",
+    "question": "By what factor did NVIDIA's Q2 fiscal 2027 quarterly cash dividend per share increase after the Board's May 18, 2026 action, and what were the old and new amounts?",
+    "gold_answer": "25x, from $0.01 to $0.25 per share",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "Quarterly dividend increased from $0.01 to $0.25 per share on May 18, 2026.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 21,
+          "quote": "On May 18, 2026, we increased our quarterly cash dividend from $0.01 per share to $0.25 per share."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-fr-01",
+    "draft_id": "fresh-only-06"
+  },
+  {
+    "category": "fresh",
+    "question": "In NVIDIA's first half of fiscal 2027, what charge was incurred associated with H200 and why?",
+    "gold_answer": "A $0.4 billion charge for excess inventory and purchase obligations, as demand for H200 products diminished",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "The $0.4 billion H200 charge was for excess inventory and purchase obligations due to diminished demand.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 27,
+          "quote": "During the first half of fiscal year 2027, we incurred a $0.4 billion charge associated with H200 for excess inventory and purchase obligations, as the demand for H200 products diminished."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "dev-fr-02",
+    "draft_id": "fresh-only-09"
+  },
+  {
+    "category": "fresh",
+    "question": "How did NVIDIA's non-marketable securities balance at the end of the second quarter of fiscal year 2027 (July 26, 2026) compare with the balance at the end of fiscal year 2026 as reported in its 10-K, expressed as a multiple?",
+    "gold_answer": "About 2.3 times ($51,157 million vs. $22,251 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Non-marketable securities were $51,157 million at July 26, 2026",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 5,
+          "quote": "| Non-marketable securities | 51,157 | 22,251 |"
+        }
+      },
+      {
+        "fact": "Non-marketable equity securities balance at end of fiscal 2026 was $22,251 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 67,
+          "quote": "| Balance at end of period | $ 22,251 | $ 3,387 |"
+        }
+      }
+    ],
+    "requires_base_corpus": true,
+    "id": "dev-fr-03",
+    "draft_id": "fresh-combined-02"
+  }
+]

@@ -1,0 +1,326 @@
+# memo-rag-lab
+
+A portfolio benchmark that compares a production-grade Hybrid RAG pipeline (System A) with MeMo, "Memory as a Model" (System B, arXiv:2605.15156), on real SEC 10-K PDFs. The question it answers for a practising engineer: **is RAG obsolete, or where does each architecture win?** The deliverables are measured numbers (accuracy, hallucination, cost, latency, update agility), clean charts, and an honest README.
+
+This file is the handoff brief. The repo starts empty; build it phase by phase (see Roadmap), and keep the status checklist at the bottom current.
+
+## Hard constraints
+
+- **Machine:** Alienware x17 R2, NVIDIA RTX 3080 Ti Laptop GPU, 16 GB VRAM, Windows 11. Run natively in PowerShell, not WSL2.
+- **VRAM ceiling: 14 GB peak**, so Windows stays stable. Enforce it in code (see GPU discipline), don't just hope.
+- **Python 3.12 managed by uv.** Every command goes through `uv run`. The system `python` is 3.11.5 and is not used.
+- **No Unsloth.** Training uses Hugging Face TRL + PEFT + bitsandbytes, which have official Windows wheels. Unsloth on native Windows needs a third-party Triton build and caps torch and transformers at older versions.
+- **Never commit** secrets, `.env`, PDFs, parsed text, indexes, adapters, or `train.jsonl`. Commit code, configs, the corpus manifest, the eval questions, and `results/` summaries and charts.
+- **Runs that cost money or hours need a go-ahead.** Bulk API stages, training, and full eval runs take a `--dry-run` flag that prints the planned call count, estimated tokens and cost (from `configs/pricing.yaml`) or estimated duration. Show that to the user and wait before launching the real run.
+- Commit or push only when asked. The repo is not yet a git repository; `git init` is part of Phase 1.
+
+## Confirmed decisions
+
+| Topic | Decision | Why |
+|---|---|---|
+| Reasoning / judge model | `claude-sonnet-5-5` | RAG answerer, MeMo Executive, judge, cross-document QA synthesis |
+| High-volume model | `claude-haiku-5-5` | Chunk contexts and bulk QA generation; about a tenth the cost of Haiku 4.5 |
+| Memory model | `Qwen/Qwen2.5-3B-Instruct`, 4-bit QLoRA | Same model family as the paper; fits the VRAM ceiling |
+| Embeddings | `BAAI/bge-m3`, local, dense only | Free, long inputs, keeps embedding cost at zero |
+| Reranker | `BAAI/bge-reranker-large`, local | As specified; run through sentence-transformers `CrossEncoder` in fp16 |
+| Vector store | LanceDB | Embedded (no Docker), built-in BM25 full-text index and RRF hybrid search |
+| PDF parsing | Docling | MIT licence and a dedicated table-structure model; PyMuPDF is AGPL |
+| Judge framework | DeepEval | Native Anthropic judge class, built-in faithfulness and hallucination, G-Eval for custom metrics |
+| Corpus | SEC 10-K excerpts | Table-heavy, numeric, public, natural cross-company multi-hop questions |
+
+Model IDs, paths and hyperparameters live in `configs/default.yaml`. Never hard-code a model ID in a script.
+
+## Repository map
+
+```
+memo-rag-lab/
+├── CLAUDE.md  README.md  pyproject.toml  uv.lock  requirements.txt (exported from uv)
+├── .python-version (3.12)  .env.example  .gitignore
+├── configs/
+│   ├── default.yaml        # model IDs, paths, chunking, k values, LoRA hparams, turn budgets, effort per route
+│   └── pricing.yaml        # $/MTok per model, GPU wattage, electricity rate, cloud GPU $/hr
+├── data/
+│   ├── corpus_manifest.yaml  # doc id, company, fiscal year, source URL, page range, SHA-256
+│   ├── raw_pdfs/             # full 10-K downloads; excerpts/ = the sliced base corpus (git-ignored)
+│   ├── fresh_pdfs/           # full 10-Q download; excerpts/ = the held-out addendum (git-ignored)
+│   ├── parsed/               # Docling output per doc: parsed/base/<doc_id>/, parsed/fresh/<doc_id>/ (git-ignored)
+│   ├── eval_drafts/          # Sonnet question drafts per job + candidates.json (git-ignored)
+│   ├── eval_questions.json   # the 50 reported questions
+│   ├── dev_questions.json    # ~12 tuning questions, never reported
+│   └── memo/                 # train.jsonl, probe set, generation stats (git-ignored)
+├── src/memo_rag_lab/         # shared library, installed editable
+│   ├── config.py  schemas.py  parsing.py
+│   ├── corpus.py             # manifest models, page maps, base/fresh split, PDF slicing
+│   ├── llm.py                # the only place that calls the Anthropic SDK
+│   ├── telemetry.py          # timed stages, peak VRAM, JSONL events
+│   └── gpu.py                # VRAM cap and guard
+├── pipelines/
+│   ├── rag/   ingest.py  contextualize.py  index.py  retrieve.py  answer.py  update.py
+│   └── memo/  1_generate_qa.py  2_train_lora.py  3_serve_eval.py  executive.py  memory.py  update.py  prompts/
+├── eval/      build_eval_set.py  validate_eval_set.py  run_eval.py  judge.py  baselines.py  report.py
+├── scripts/   smoke_gpu.py  smoke_api.py  prepare_corpus.py  parse_corpus.py
+├── tests/
+├── models/    # LoRA adapters (git-ignored)
+├── index/     # LanceDB tables (git-ignored)
+└── results/   runs/<run_id>/  summary.md  charts/
+```
+
+`pipelines/`, `eval/` and `scripts/` hold entry-point scripts run by path, not importable packages (the numbered MeMo files cannot be imported anyway). Anything two scripts share moves into `src/memo_rag_lab/`.
+
+## Commands
+
+These are the target interface. Create each as its phase lands and keep this section in sync.
+
+```powershell
+# one-time
+uv self update
+uv python install 3.12
+uv sync
+
+# smoke tests (Phase 1 gate)
+uv run python scripts/smoke_gpu.py
+uv run python scripts/smoke_api.py
+
+# corpus and eval set
+uv run python scripts/prepare_corpus.py           # slice excerpts, pin SHA-256s in the manifest
+uv run python scripts/prepare_corpus.py --check   # verify downloads and excerpts, write nothing
+uv run python scripts/parse_corpus.py             # Docling on CUDA, cached; --reexport re-renders markdown only
+uv run python eval/build_eval_set.py --dry-run    # plan, token and cost estimate, no API calls
+uv run python eval/build_eval_set.py              # draft ~100 candidates (about $2.50)
+uv run python eval/validate_eval_set.py           # check candidates; review file in data/eval_drafts/
+uv run python eval/build_eval_set.py --finalize   # data/eval_selection.yaml -> eval/dev question files
+uv run python eval/validate_eval_set.py --strict data/eval_questions.json data/dev_questions.json
+
+# System A
+uv run python pipelines/rag/ingest.py
+uv run python pipelines/rag/update.py --pdf data/fresh_pdfs/<file>.pdf
+
+# System B
+uv run python pipelines/memo/1_generate_qa.py --dry-run
+uv run python pipelines/memo/2_train_lora.py
+uv run python pipelines/memo/3_serve_eval.py --questions data/dev_questions.json
+
+# evaluation and report
+uv run python eval/run_eval.py --systems rag memo closed_book
+uv run python eval/report.py --run <run_id>
+
+# quality
+uv run pytest
+uv run ruff check .
+```
+
+## Environment and dependencies
+
+- **PyTorch must come from the CUDA index.** PyPI's Windows wheels are CPU-only, and packages such as sentence-transformers or docling will silently pull one in unless torch is pinned to an explicit index:
+
+  ```toml
+  [[tool.uv.index]]
+  name = "pytorch-cu132"
+  url = "https://download.pytorch.org/whl/cu132"
+  explicit = true
+
+  [tool.uv.sources]
+  torch = { index = "pytorch-cu132" }
+  ```
+
+  Start with `torch 2.15.0` on `cu132` (the installed driver is 610.60). If `smoke_gpu.py` fails, fall back to `torch 2.14.1` on the `cu130` index.
+- **Version floors** as reported on 2026-12-02; let `uv lock` resolve and treat `uv.lock` as the source of truth: transformers 5.25, peft 0.22, trl 1.19, accelerate 1.16, datasets 5.2, bitsandbytes 0.50.2, docling 2.155, lancedb 0.42, sentence-transformers 6.3, deepeval 4.3, plus anthropic (current major), pydantic, pandas, scipy, matplotlib, seaborn, typer, pyyaml, python-dotenv, tqdm, pytest, ruff.
+- **Resolved 2026-12-02:** torch 2.15.0+cu132, torchvision 0.29.2+cu132, transformers 5.25.0, anthropic 2.16.0 (sends API version `2026-10-21`), deepeval 4.3.7.
+- **`click` override:** every deepeval >= 4.3 caps `click<8.4`, while huggingface-hub >= 2.4 (needed by transformers 5.25) needs `click>=8.4.2`. `pyproject.toml` overrides `click` to `>=8.4.2,<9`. deepeval is used only as a library; its metrics import fine. Recheck if the deepeval CLI is ever needed.
+- **Structured outputs in `llm.py`** use `create()` with `output_config.format` built by `anthropic.transform_schema`, not `messages.parse()`: `parse()` validates inside the SDK call, so a `max_tokens`-truncated reply would raise and lose its usage record.
+- **Hugging Face downloads are flaky on this machine** (server disconnects mid-snapshot). huggingface-hub refuses an incomplete cached snapshot offline, so fetch any missing file with `hf_hub_download` and retry, then run with `HF_HUB_OFFLINE=1` once models are cached. The HF cache runs without symlinks on Windows (files live directly in `snapshots/`, `blobs/` looks empty); that is expected.
+- `requirements.txt` is generated with `uv export` for pip users; don't hand-edit it. It has no index line, so pip needs `--extra-index-url https://download.pytorch.org/whl/cu132`.
+- **One-time machine setup, done by the user** (these change system settings, so ask rather than doing them):
+  - Windows long paths: enabled (verified 2026-12-02); Hugging Face cache paths exceed 260 characters.
+  - In NVIDIA Control Panel, set "CUDA - Sysmem Fallback Policy" to "Prefer No Sysmem Fallback" for the project's `python.exe`. Otherwise an out-of-memory silently spills into system RAM and training crawls with no error.
+
+### GPU discipline
+
+- `gpu.py` calls `torch.cuda.set_per_process_memory_fraction` for a cap of about 13.5 GB at process start, so a breach raises instead of destabilising Windows.
+- Every GPU stage logs `torch.cuda.max_memory_allocated()` to telemetry.
+- Never hold the training model and the RAG models in memory together. Free and `torch.cuda.empty_cache()` between stages.
+- `smoke_gpu.py` checks: CUDA visible, GPU name, a 4-bit NF4 load of the base model, one forward and backward pass, and peak VRAM printed.
+
+## Claude API rules
+
+**Before writing or changing any Anthropic SDK call, load the `claude-api` skill and follow it over anything recalled from memory or written here.** Request shapes changed across model generations. The rules below are the ones that shape this project's design:
+
+- All calls go through `src/memo_rag_lab/llm.py`, which records usage and cost for every request. No script constructs its own client.
+- Credentials use the SDK's default resolution (`ANTHROPIC_API_KEY`, or an `ant auth login` profile). Whether the user's Max subscription covers direct API calls is unconfirmed; `smoke_api.py` settles it, and if it fails, tell the user rather than working around it.
+- **No sampling parameters.** `temperature`, `top_p` and `top_k` return a 400 on both models. Do not add them, including through third-party wrappers.
+- **No forced tool choice and no assistant prefill** on Sonnet 5.5. For JSON, use structured outputs (`client.messages.parse` with a Pydantic schema).
+- **Set `output_config.effort` explicitly per route** in config. Starting points: Haiku bulk generation `low`; RAG answer `low`; Executive and judge `medium`. The RAG answerer and the MeMo Executive's final answer must use the same model and effort.
+- **Check `stop_reason` before reading content.** Handle `"refusal"` and `"max_tokens"` as recorded outcomes, not crashes. Sonnet calls opt into the server-side refusal fallback the skill recommends; `llm.py` records the model that actually served each response so fallback-served answers can be flagged in results. Haiku 5.5 has no server-side fallback: log and skip the item.
+- **Prompt caching for contextual retrieval:** the full document is the cached prefix, the chunk is the varying suffix. Confirm it works by checking `usage.cache_read_input_tokens` is non-zero on the second chunk of a document.
+- Don't lowball `max_tokens` (about 16000 for non-streaming calls unless the output is deliberately tiny).
+- Prices in `configs/pricing.yaml` start from Sonnet 5.5 at $2 / $10 per million tokens and Haiku 5.5 at $0.10 / $0.50 (prompts up to 100K tokens). Confirm them against the live pricing page when the file is created, and record the date.
+
+## Corpus and evaluation set
+
+- **Base corpus:** 3-4 companies in one sector, most recent fiscal year, two excerpts each (business and risk factors; MD&A plus selected financial notes), giving 6-8 PDFs and about 200-250 pages. Recent filings are preferred because Claude may already know older ones. The user picks the companies.
+- **Sourcing:** 10-K PDFs come from company investor-relations sites (EDGAR serves HTML). Default to the user downloading them by hand. If a download script is written, it reads its User-Agent from `SEC_USER_AGENT` in `.env`; never hard-code contact details.
+- `scripts/prepare_corpus.py` slices page ranges from the downloads according to `data/corpus_manifest.yaml` and writes the SHA-256 of each excerpt back to the manifest.
+- **Chosen 2026-12-02:** NVIDIA 10-K FY2026 (ended 2026-01-25), AMD, Intel and Broadcom 10-Ks FY2025 (Broadcom's ended 2025-11-02). Fresh: NVIDIA 10-Q for Q2 FY2027 (ended 2026-07-26). 8 base excerpts, 231 pages; 1 fresh excerpt, 11 pages. Ranges end where a section ends, never mid-sentence.
+- **Page numbers are source-PDF pages** (1-indexed pages of the download), never printed labels, which drift (Intel's are offset by 2; Broadcom's shift after an unnumbered page). `Doc.page_map` maps excerpt pages back. Code reads the corpus through `corpus.load_manifest().docs("base")`, which keeps the fresh filing out.
+- NVIDIA's fiscal year label runs a year ahead of the others for mostly the same calendar period, so every question and QA pair names the company and the fiscal period.
+- **Fresh addendum:** about 10 pages from a later 10-Q or 8-K of one of the companies, in `data/fresh_pdfs/`. It is not indexed or used for training until the update experiment. It is parsed early (into `data/parsed/fresh/`, user-approved 2026-12-02) only so Sonnet can draft the fresh eval questions; `update.py` must re-parse it from the PDF so the update timing stays honest.
+- **Questions:** 20 single-hop (exact numbers, dates, clauses), 20 multi-hop (across sections or companies), 10 fresh-document (answerable only after the addendum; a few should combine it with the base corpus). Plus about 12 dev questions for tuning.
+- Sonnet drafts candidates from the parsed text. `validate_eval_set.py` checks every evidence quote appears verbatim in the parsed corpus. **The user reviews and signs off the final set**; an LLM-judged benchmark is only as good as its gold answers.
+- Pipeline: `build_eval_set.py` drafts about 100 candidates in 16 Sonnet calls → `validate_eval_set.py` checks quotes (tiered exact/normalized match, ±1 page with auto-correction), split rules, self-containment, fact counts and near-duplicates → `data/eval_selection.yaml` records which candidates become eval and dev and why others were dropped → `--finalize` writes the question files with ids and `draft_id` provenance. The validator does not check calculated answers; recompute those from the quoted figures before sign-off.
+- A fresh question must not state the 10-Q figure it asks about (three drafts did), or the 10-K alone answers it and the update experiment measures nothing.
+- Measured 2026-12-02 on this corpus with Sonnet 5.5: about 3.1 characters per input token; at effort `medium` the drafting calls produced only 1-4K output tokens each (thinking stayed small), so the run cost $2.45 against a $2.90-3.81 estimate. Use 3.1 chars/token for later dry runs.
+
+Question schema:
+
+```json
+{
+  "id": "mh-007",
+  "category": "single_hop | multi_hop | fresh",
+  "question": "…",
+  "gold_answer": "…",
+  "answer_type": "number | date | text | list",
+  "required_facts": [
+    {"fact": "…", "evidence": {"doc_id": "…", "page": 12, "quote": "verbatim text"}}
+  ],
+  "requires_base_corpus": false
+}
+```
+
+## System A: Hybrid RAG (`pipelines/rag/`)
+
+1. **Parse** with Docling on CUDA to markdown, tables kept as markdown tables, with a page map so every span resolves to a page. Done by `scripts/parse_corpus.py` through `memo_rag_lab.parsing`, cached under `data/parsed/<split>/<doc_id>/` (`docling.json`, `pages.jsonl`, `document.md`, `meta.json`). No OCR (every page has a text layer), TableFormer accurate, compact tables (a third fewer characters), no HTML or underscore escaping so quotes match verbatim. Two cache versions: `CONVERT_VERSION` (GPU re-parse) and `EXPORT_VERSION` (re-render from `docling.json` in seconds). Measured 2026-12-02: 242 pages in about 4 minutes, peak VRAM 0.9 GiB, text coverage 99-103% of the PDF text layer. Docling assigns a paragraph that crosses a page break to one page, so a quote's page can be one off from the PDF: validators allow ±1 page.
+2. **Chunk** by heading structure, about 600-800 tokens with light overlap for prose. A table is never split from its caption or header row; oversized tables split by row groups with the header repeated. Excerpts can be non-contiguous, and a range often opens with the tail of an earlier note, so never merge text across a page-range gap (a jump in the excerpt's `page_map`). Metadata: `doc_id`, company, fiscal year, section path, page range, `is_table`.
+3. **Contextualize** each chunk with Haiku: whole document as cached prefix, then a 50-100 token context naming the company, period, section, and what a table measures. Store `text` and `contextualized_text` separately.
+4. **Index** in LanceDB: bge-m3 vectors (normalised, fp16) and a BM25 full-text index, both over `contextualized_text`.
+5. **Retrieve** hybrid with RRF fusion to the top 25, rerank with `bge-reranker-large`, keep the top 5. Run the cross-encoder in our own code so its latency is attributable.
+6. **Answer** with Sonnet from the 5 chunks only, with `[doc_id p.N]` citations and an explicit "not found in the provided documents" when the chunks don't contain the answer.
+7. **Update** (`update.py`): parse, chunk, contextualize, embed and append one new PDF, refresh the full-text index, and time and cost the whole thing.
+
+## System B: MeMo (`pipelines/memo/`)
+
+Official code: https://github.com/arunv3rma/MeMo (MIT). **Read its data-synthesis and evaluation prompts before writing ours**, adapt them with attribution, and check any protocol detail below against the repo, since this summary came from the paper text rather than the source.
+
+### `1_generate_qa.py`: five-step data pipeline
+
+1. Fact extraction per chunk: direct facts, then inferred facts (Haiku).
+2. Consolidation of related pairs into multi-fact questions (Haiku).
+3. Self-containment check: rewrite or drop any pair that needs the source text to make sense (Haiku). For 10-Ks this means **every question names the company and fiscal period**; "What was total revenue?" collides across companies.
+4. Entity surfacing: questions that describe an entity, answers that name it, to counter the reversal curse (Haiku).
+5. Cross-document synthesis over groups of related chunks (Sonnet). Cost grows quadratically with group size, so cap it.
+
+Output is chat-format JSONL in `data/memo/train.jsonl` with `meta` (step, doc_id, chunk_id) kept outside the trained text. Hold out a paraphrased **probe set** that is not trained on. Drop near-duplicates of eval and dev questions (embedding similarity) and report how many were dropped. The stage is resumable: per-chunk outputs on disk, completed chunks skipped on rerun. Expect tens of thousands of pairs for this corpus; pilot on one document first to size the run.
+
+### `2_train_lora.py`: QLoRA on the 3080 Ti
+
+- 4-bit NF4 with double quantisation, bf16 compute, gradient checkpointing.
+- LoRA `r=16`, `lora_alpha=32`, dropout 0.05, targets `q_proj k_proj v_proj o_proj gate_proj up_proj down_proj` (the paper's LoRA runs adapt all attention and MLP projections).
+- Batch size 2 with gradient accumulation for an effective batch of 16-32; LR 2e-4, constant schedule with 5% warmup, weight decay 0.01, 3 epochs to start.
+- **Loss on answer tokens only**, as in the paper.
+- Short max sequence length (QA pairs are short; start at 512), fixed seed, periodic checkpoints so a sleep or crash loses little.
+- Save to `models/<run_id>/`. Log loss, tokens per second, wall time and peak VRAM to telemetry.
+- Sanity gate: probe-set recall with the adapter against the same base model without it. If the adapter barely beats the base model, fix training before running the Executive protocol. Tune epochs or rank on the probe and dev sets only.
+
+### `3_serve_eval.py`: three-stage Executive-Memory protocol
+
+The Memory model runs in-process through transformers (4-bit base plus adapter, batched generation); vLLM does not run on native Windows. Sonnet is the Executive and only ever sees the Memory model's text answers, never documents.
+
+| Stage | Budget | What happens |
+|---|---|---|
+| 1. Grounding | 1 turn | Executive splits the query into small sub-questions; Memory answers each independently (batch them). |
+| 2. Entity identification | up to 7 turns | Follow-up questions narrow candidate entities. Out of budget: take the top-ranked candidate. No candidates: skip Stage 3. |
+| 3. Answer seeking | up to 8 turns | Executive gathers supporting facts, may switch entity if Stage 2 was wrong, stops when evidence suffices, writes the final answer. |
+
+Memory temperatures follow the paper: 0.1 in Stages 1-2, 0.3 in Stage 3. Log every turn (sub-question, Memory answer, tokens, latency) so the report can show turns per question.
+
+### `update.py`: adding the fresh document
+
+Default path: run the five-step pipeline on the addendum (with cross-document synthesis against related base chunks), then continue training the existing adapter on the new pairs mixed with a replay sample of the old ones. Keep the pre-update adapter as its own artifact. Stretch comparisons: a separate addendum adapter merged with TIES, and a full retrain as the upper bound.
+
+### Deliberate deviations from the paper (the README must list these)
+
+1. QLoRA on a 3B model, where the paper's headline results fully fine-tune 14B and report LoRA as clearly worse. This is a consumer-GPU variant, not a reproduction.
+2. Claude models generate the training data and act as Executive (paper: Qwen2.5-32B generator).
+3. Executive temperatures cannot be set on Claude 5.5 models.
+4. A corpus of a few hundred pages, against thousands of documents and around a million training pairs in the paper.
+5. Rubric metrics judged by Sonnet, against the paper's binary accuracy judged by Gemini.
+6. Updates by continued training with replay, against the paper's train-and-merge experiment.
+
+Also note the licence: `Qwen2.5-3B-Instruct` is under the non-commercial Qwen Research licence. `Qwen/Qwen3-4B-Instruct-2507` (Apache-2.0) is a config-level swap if that matters.
+
+## Evaluation (`eval/`)
+
+`run_eval.py` runs each system over the questions sequentially with models warm, writes `results/runs/<run_id>/answers.jsonl`, and snapshots the config and git SHA into the run directory. `judge.py` scores afterwards from saved answers, so judging can be rerun without regenerating answers.
+
+**Metrics** (judge is Sonnet through DeepEval, blind to which system wrote an answer):
+
+- **Answer Correctness:** G-Eval score against the gold answer. For single-hop number questions, also a deterministic normalised numeric match as a cross-check.
+- **Faithfulness / Hallucination Rate:** for both systems, judged against the gold evidence passages, since MeMo has no retrieved context. Report hallucination rate next to **abstention rate**: a wrong confident answer and an honest "not found" are different failures. RAG additionally gets standard faithfulness to its retrieved chunks.
+- **Multi-Hop Recall:** fraction of a question's `required_facts` that are present and correct in the answer.
+- If DeepEval's Anthropic class sends `temperature`, the API will reject it. Subclass `DeepEvalBaseLLM` over `llm.py` instead.
+
+**Fairness rules:**
+
+- Tune on `dev_questions.json` and the probe set only. The 50 eval questions are run for the record, not iterated on.
+- Same Sonnet model and effort for the RAG answerer and the Executive.
+- With 20 questions per category, report bootstrap 95% confidence intervals and state plainly in the README that small gaps are noise.
+- **Closed-book baseline** (`baselines.py`): Sonnet with no corpus, to measure what the model already knows from public filings. Optional stretch: full-context baseline with the whole corpus in the 1M window.
+- Spot-check the judge: the user hand-grades 10 answers and the agreement is reported.
+
+**Update-agility experiment:** optionally ask the 10 fresh questions before the update as a control, ingest the addendum on both systems (timed and costed), ask the 10 fresh questions, then re-ask the 40 base questions on both to measure forgetting or regression.
+
+**Telemetry** (`results/runs/<run_id>/events.jsonl`, one event per stage or call):
+
+```json
+{"ts": "…", "run_id": "…", "system": "rag | memo | closed_book | judge | shared",
+ "stage": "ingest | train | query | update | judge", "step": "contextualize",
+ "question_id": null, "wall_s": 0.0, "peak_vram_mb": null,
+ "model": "claude-haiku-5-5", "served_model": "claude-haiku-5-5",
+ "input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0,
+ "cost_usd": 0.0}
+```
+
+Report from it: ingestion or training time, API cost and compute cost split into ingestion, per-query, update and judge (judge cost is never charged to a system), query latency p50 and p95 (say that p95 over 50 queries is coarse; report cold start separately), and update agility. Price local GPU time two ways: sampled power draw times an electricity rate, and a cloud-GPU hourly equivalent, both from `pricing.yaml`.
+
+**Report** (`report.py`): regenerates `results/summary.md` and `results/charts/*.png` from saved run artifacts with matplotlib and seaborn. Charts: accuracy by category with confidence intervals, hallucination against abstention, cost breakdown, latency p50/p95, update agility, turns per question for MeMo. Sized and labelled to read on LinkedIn and in the README without a caption.
+
+## Roadmap and status
+
+Work one phase at a time and meet its exit criteria before starting the next. Tick items here as they land.
+
+**Phase 1: Foundation and corpus**
+- [x] `git init`, scaffold, `pyproject.toml` with the pinned torch index, `uv sync`
+- [x] `smoke_gpu.py` passes under the VRAM cap; `smoke_api.py` gets a reply from both Claude models (2026-12-02: 5.2 GiB peak reserved for LoRA fwd+bwd at batch 2 x 512; both models answer text and structured output; Haiku cache read confirmed; API access works)
+- [x] `config.py`, `llm.py` with cost ledger, `telemetry.py`, `gpu.py`, with tests (20 passing, incl. GPU cap test)
+- [x] Companies chosen by the user; manifest written; excerpts sliced; Docling parse with page map (2026-12-02; `prepare_corpus.py --check` passes; all 9 docs parsed)
+- [x] 50 eval and ~12 dev questions drafted, validated, and signed off by the user (2026-12-02: 102 candidates for $2.45; 62 selected in `data/eval_selection.yaml`, 12 dropped with reasons; both files pass `--strict` with all 95 quotes exact; calculated answers recomputed; signed off by the user 2026-12-02)
+
+**Phase 2: System A**
+- [ ] Chunking, contextualization (cache hits confirmed), LanceDB hybrid index
+- [ ] Retrieve, rerank, answer; all 40 base questions answered end to end
+- [ ] Gold-evidence hit rate at 25 and at 5 on the dev set; ingest time and cost in the ledger
+- [ ] `update.py` works on a throwaway test PDF (not the real addendum)
+
+**Phase 3: System B**
+- [ ] Official MeMo prompts read; five-step generation piloted on one document, then run in full
+- [ ] QLoRA training complete, peak VRAM under 14 GB in the log, adapter in `models/`
+- [ ] Probe-set recall clearly above the base model
+- [ ] Three-stage protocol answers all 40 base questions; update path implemented
+
+**Phase 4: Evaluation and fresh-document injection**
+- [ ] `run_eval.py` and `judge.py` produce a complete scored run for both systems and the closed-book baseline
+- [ ] Update experiment run on both systems, including the forgetting check
+- [ ] Judge spot check against 10 hand-graded answers
+
+**Phase 5: Reporting and polish**
+- [ ] `report.py` regenerates every table and chart from run artifacts in one command
+- [ ] README with findings, the deviations list, limitations, and reproduction steps
+
+## Gotchas
+
+- A CPU-only torch can sneak in when a new dependency is added. After any `uv add`, rerun `smoke_gpu.py`.
+- Sysmem fallback hides out-of-memory as extreme slowness. If training throughput collapses, check VRAM first.
+- Laptops sleep. Bulk API stages and training must resume from disk rather than restart.
+- Long Hugging Face cache paths fail until Windows long paths are enabled.
+- Judge and wrapper libraries like to send `temperature=0`; on these models that is a 400.
+- The fresh addendum must stay out of every index, training file and prompt of the systems under test until the update experiment, or the experiment measures nothing. Drafting the fresh eval questions is the one sanctioned early use. Read the corpus through `load_manifest().docs("base")`; `tests/test_build_eval_set.py` checks that only fresh drafting jobs see the 10-Q.
+- Planning estimates, to be replaced by measured values: under about $30 of API spend per full end-to-end pass, and one to three hours for a training run.

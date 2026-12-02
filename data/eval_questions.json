@@ -1,0 +1,1168 @@
+[
+  {
+    "category": "single_hop",
+    "question": "In NVIDIA's fiscal year 2026 10-K executive officer table (as of February 20, 2026), what position does Ajay K. Puri hold?",
+    "gold_answer": "Executive Vice President, Worldwide Field Operations",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "The executive officers table lists Ajay K. Puri, age 71, as Executive Vice President, Worldwide Field Operations.",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-business",
+          "page": 11,
+          "quote": "| Ajay K. Puri | 71 | Executive Vice President, Worldwide Field Operations |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-001",
+    "draft_id": "single-nvda-10k-fy2026-business-02"
+  },
+  {
+    "category": "single_hop",
+    "question": "As of the end of NVIDIA's fiscal year 2026, how many employees did NVIDIA have, and in how many countries?",
+    "gold_answer": "Approximately 42,000 employees in 38 countries",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "As of the end of fiscal year 2026, NVIDIA had approximately 42,000 employees in 38 countries.",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-business",
+          "page": 11,
+          "quote": "As of the end of fiscal year 2026, we had approximately 42,000 employees in 38 countries; 31,000 were engaged in research and development and 11,000 were engaged in sales, marketing, operations, and administrative positions."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-002",
+    "draft_id": "single-nvda-10k-fy2026-business-05"
+  },
+  {
+    "category": "single_hop",
+    "question": "In NVIDIA's fiscal year 2026 (ended January 25, 2026), what was the total amount of manufacturing, supply, and capacity commitments?",
+    "gold_answer": "$95.2 billion",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Manufacturing, supply, and capacity commitments were $95.2 billion as of January 25, 2026.",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 70,
+          "quote": "As of January 25, 2026, these commitments were $95.2 billion, of which substantially all will be paid through fiscal year 2027."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-003",
+    "draft_id": "single-nvda-10k-fy2026-financials-01"
+  },
+  {
+    "category": "single_hop",
+    "question": "How much did NVIDIA record as goodwill in connection with its December 2025 non-exclusive license agreement with Groq in fiscal year 2026?",
+    "gold_answer": "$14.4 billion",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "NVIDIA recorded $14.4 billion of goodwill and a $2.5 billion developed technology intangible asset for Groq.",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 61,
+          "quote": "We recorded $14.4 billion of goodwill and a $2.5 billion developed technology intangible asset, valued using a cost-to-recreate methodology with a five-year useful life."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-004",
+    "draft_id": "single-nvda-10k-fy2026-financials-03"
+  },
+  {
+    "category": "single_hop",
+    "question": "What was NVIDIA's operating lease obligation payable in fiscal year 2028, per the future minimum lease obligations table as of January 25, 2026?",
+    "gold_answer": "$485 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Fiscal 2028 operating lease obligation was $485 million.",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 79,
+          "quote": "| 2028 | 485 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-005",
+    "draft_id": "single-nvda-10k-fy2026-financials-05"
+  },
+  {
+    "category": "single_hop",
+    "question": "In AMD's fiscal 2025 10-K, what estimated environmental liability did AMD record to address anticipated future remediation costs at its three Superfund Sites in Sunnyvale, California?",
+    "gold_answer": "Approximately $5.9 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "AMD recorded an estimated environmental liability of approximately $5.9 million for future remediation costs.",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-business",
+          "page": 16,
+          "quote": "we have computed and recorded an estimated environmental liability of approximately $5.9 million and have not recorded any potential insurance recoveries in determining the estimated costs of the cleanup."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-006",
+    "draft_id": "single-amd-10k-fy2025-business-03"
+  },
+  {
+    "category": "single_hop",
+    "question": "According to AMD's fiscal 2025 10-K, through what year does AMD's wafer supply agreement with GLOBALFOUNDRIES provide a minimum annual capacity allocation and set pricing?",
+    "gold_answer": "Through 2026",
+    "answer_type": "date",
+    "required_facts": [
+      {
+        "fact": "The GF wafer supply agreement provides minimum annual capacity allocation and sets pricing through 2026.",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-business",
+          "page": 25,
+          "quote": "We are party to a wafer supply agreement with GF where GF will provide a minimum annual capacity allocation to us and set pricing through 2026."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-007",
+    "draft_id": "single-amd-10k-fy2025-business-05"
+  },
+  {
+    "category": "single_hop",
+    "question": "In AMD's fiscal year 2025, what was the Gaming net revenue within the Client and Gaming segment, in millions of dollars?",
+    "gold_answer": "$3,910 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Gaming net revenue for the year ended December 27, 2025 was $3,910 million.",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 74,
+          "quote": "| Gaming | 3,910 | 2,595 | 6,212 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-008",
+    "draft_id": "single-amd-10k-fy2025-financials-01"
+  },
+  {
+    "category": "single_hop",
+    "question": "In AMD's fiscal year 2025, how much of the inventory and related charges recorded on AMD Instinct MI308 products in the second quarter was reversed in the fourth quarter after the company began shipping products?",
+    "gold_answer": "Approximately $360 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "In Q4 2025 AMD began shipping and reversed approximately $360 million of the MI308 inventory and related charges.",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 51,
+          "quote": "During the fourth quarter of fiscal year 2025, we began shipping products and reversed approximately $360 million of the inventory and related charges recorded earlier in the year."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-009",
+    "draft_id": "single-amd-10k-fy2025-financials-03"
+  },
+  {
+    "category": "single_hop",
+    "question": "In AMD's fiscal year 2025, what was the exercise price per share of the warrant issued to OpenAI to purchase up to 160 million shares of AMD common stock?",
+    "gold_answer": "$0.01 per share",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "The OpenAI warrant has an exercise price of $0.01 per share for up to 160 million shares.",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 51,
+          "quote": "we issued to OpenAI a warrant to purchase up to an aggregate of 160 million shares of AMD's common stock at an exercise price of $0.01 per share."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-010",
+    "draft_id": "single-amd-10k-fy2025-financials-05"
+  },
+  {
+    "category": "single_hop",
+    "question": "In Intel's fiscal 2025 10-K, what were the Gaudi AI accelerator inventory-related charges recognized in 2025?",
+    "gold_answer": "$375 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Intel recognized Gaudi AI accelerator inventory-related charges of $375 million in 2025 (and $922 million in 2024).",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-business",
+          "page": 40,
+          "quote": "we recognized Gaudi AI accelerator inventory-related charges of $375 million in 2025 and $922 million in 2024."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-011",
+    "draft_id": "single-intc-10k-fy2025-business-01"
+  },
+  {
+    "category": "single_hop",
+    "question": "What was Intel's undesired turnover rate in fiscal 2025, as reported in its 10-K?",
+    "gold_answer": "7.9%",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Undesired turnover rate was 7.9% in 2025 (5.9% in 2024).",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-business",
+          "page": 17,
+          "quote": "Our undesired turnover rate was 7.9% in 2025 and 5.9% in 2024."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-012",
+    "draft_id": "single-intc-10k-fy2025-business-03"
+  },
+  {
+    "category": "single_hop",
+    "question": "What was Intel's effective tax rate for fiscal year 2025 (ended December 27, 2025)?",
+    "gold_answer": "98.3%",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "The effective tax rate was 98.3% in 2025.",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 31,
+          "quote": "| Effective tax rate | 98.3 % | 71.6 % | (119.8)% |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-013",
+    "draft_id": "single-intc-10k-fy2025-financials-02"
+  },
+  {
+    "category": "single_hop",
+    "question": "In Intel's fiscal 2025, what was the operating loss of the Intel Foundry segment, in millions of dollars?",
+    "gold_answer": "$(10,318) million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Intel Foundry operating loss for the year ended Dec 27, 2025 was $(10,318) million.",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 25,
+          "quote": "| Operating loss | $ (10,318) | $ (13,291) | $ (7,083) |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-014",
+    "draft_id": "single-intc-10k-fy2025-financials-03"
+  },
+  {
+    "category": "single_hop",
+    "question": "In Intel's fiscal 2025 MD&A, how much pre-tax gain did Intel recognize from the sale of 51% of Altera?",
+    "gold_answer": "$5.6 billion",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "The Altera sale resulted in a $5.6 billion pre-tax gain recognized in interest and other, net.",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 31,
+          "quote": "In 2025, interest and other, net, increased primarily due to a gain recognized from the sale of 51% of Altera, which resulted in a $5.6 billion pre-tax gain."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-015",
+    "draft_id": "single-intc-10k-fy2025-financials-05"
+  },
+  {
+    "category": "single_hop",
+    "question": "In Broadcom's fiscal year 2025 10-K, what was the total square footage of owned facilities in excess of 100,000 square feet as of November 2, 2025?",
+    "gold_answer": "3,848,594 square feet",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Total owned facilities were 3,848,594 square feet (US 2,919,706; other countries 928,888).",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-business",
+          "page": 30,
+          "quote": "| Owned facilities (a) | 2,919,706 | 928,888 | 3,848,594 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-016",
+    "draft_id": "single-avgo-10k-fy2025-business-02"
+  },
+  {
+    "category": "single_hop",
+    "question": "What share of the wafers manufactured by Broadcom's contract manufacturers during fiscal year 2025 were produced by TSMC?",
+    "gold_answer": "Approximately 95%",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "About 95% of wafers made by Broadcom's CMs in fiscal 2025 were produced by TSMC.",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-business",
+          "page": 17,
+          "quote": "During fiscal year 2025, approximately 95% of the wafers manufactured by our CMs were produced by TSMC."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-017",
+    "draft_id": "single-avgo-10k-fy2025-business-05"
+  },
+  {
+    "category": "single_hop",
+    "question": "What was Broadcom's total stock-based compensation expense attributable to research and development in fiscal year 2025?",
+    "gold_answer": "$5,020 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Research and development stock-based compensation expense in fiscal year 2025 was $5,020 million.",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 81,
+          "quote": "| Research and development | 5,020 | 3,460 | 1,513 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-018",
+    "draft_id": "single-avgo-10k-fy2025-financials-01"
+  },
+  {
+    "category": "single_hop",
+    "question": "How much did Broadcom's contract liabilities total as of November 2, 2025?",
+    "gold_answer": "$13,016 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Contract liabilities were $13,016 million at November 2, 2025.",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 61,
+          "quote": "| Contract Liabilities | $ 13,016 | $ 14,495 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-019",
+    "draft_id": "single-avgo-10k-fy2025-financials-03"
+  },
+  {
+    "category": "single_hop",
+    "question": "What was the size of the valuation allowance Broadcom established against its CAMT credit carryforwards in fiscal year 2025 after the One Big Beautiful Bill Act was enacted?",
+    "gold_answer": "$1,321 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Broadcom established a $1,321 million valuation allowance against CAMT credit carryforwards and credits generated in the fiscal year.",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 43,
+          "quote": "we established a $1,321 million valuation allowance against our CAMT credit carryforwards and CAMT credits generated in the current fiscal year."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "sh-020",
+    "draft_id": "single-avgo-10k-fy2025-financials-05"
+  },
+  {
+    "category": "multi_hop",
+    "question": "In NVIDIA's fiscal year 2026, how much larger was the cash paid for repurchases of common stock (cash flow statement) than the cash dividends paid to shareholders?",
+    "gold_answer": "$39,112 million ($40,086 million minus $974 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Payments related to repurchases of common stock in fiscal 2026 were $40,086 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 55,
+          "quote": "| Payments related to repurchases of common stock | (40,086) | (33,706) | (9,533) |"
+        }
+      },
+      {
+        "fact": "Dividends paid in fiscal 2026 were $974 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 55,
+          "quote": "| Dividends paid | (974) | (834) | (395) |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-001",
+    "draft_id": "multi-within-nvda-10k-fy2026-01"
+  },
+  {
+    "category": "multi_hop",
+    "question": "For NVIDIA's fiscal year 2026, what share of total revenue came from Data Center networking, given the end-market revenue table?",
+    "gold_answer": "About 14.5% ($31,376 million of $215,938 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Networking revenue was $31,376 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 79,
+          "quote": "| Networking | 31,376 | 12,990 | 8,575 |"
+        }
+      },
+      {
+        "fact": "Total revenue was $215,938 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 79,
+          "quote": "| Total revenue | $ 215,938 | $ 130,497 | $ 60,922 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-002",
+    "draft_id": "multi-within-nvda-10k-fy2026-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "In NVIDIA's fiscal year 2026, what was the maximum gross exposure under partner facility lease guarantees, and how much of that exposure was mitigated by escrow placed by partners (as a percentage)?",
+    "gold_answer": "Maximum exposure $3.5 billion; escrow of $712 million covers about 20.3%",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Maximum gross exposure is $3.5 billion and partners placed $712 million in escrow",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 69,
+          "quote": "The maximum gross exposure under all agreements is $3.5 billion, which is reduced as the partners make payments to the lessors over terms ranging from 5 to 7 years."
+        }
+      },
+      {
+        "fact": "Escrow amount of $712 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 69,
+          "quote": "The partners have placed $712 million in escrow to mitigate our potential exposure."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-003",
+    "draft_id": "multi-within-nvda-10k-fy2026-06"
+  },
+  {
+    "category": "multi_hop",
+    "question": "In AMD's fiscal year 2025, what was the Data Center segment's operating income as a percentage of Data Center net revenue (rounded to one decimal place)?",
+    "gold_answer": "21.7%",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Data Center net revenue in 2025 was $16,635 million",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 74,
+          "quote": "| Data Center | $ 16,635 | $ 12,579 | $ 6,496 |"
+        }
+      },
+      {
+        "fact": "Data Center operating income in 2025 was $3,603 million",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 74,
+          "quote": "| Data Center | $ 3,603 | $ 3,482 | $ 1,267 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-004",
+    "draft_id": "multi-within-amd-10k-fy2025-01"
+  },
+  {
+    "category": "multi_hop",
+    "question": "For AMD's fiscal year 2025, what was the combined principal amount of the 4.212% and 4.319% Senior Notes issued in March 2025, and how much of AMD's total principal debt of $3,250 million did they represent (as a percentage, one decimal)?",
+    "gold_answer": "$1,500 million ($875M + $625M), or about 46.2% of total principal debt of $3,250 million",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "4.212% Notes principal was $875 million",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 82,
+          "quote": "| 4.212% Senior Notes Due 2026 (4.212% Notes) | $ 875 | $ - |"
+        }
+      },
+      {
+        "fact": "4.319% Notes principal was $625 million",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 82,
+          "quote": "| 4.319% Senior Notes Due 2028 (4.319% Notes) | 625 | - |"
+        }
+      },
+      {
+        "fact": "Total principal debt was $3,250 million",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 82,
+          "quote": "| Total debt (principal amount) | 3,250 | 1,750 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-005",
+    "draft_id": "multi-within-amd-10k-fy2025-03"
+  },
+  {
+    "category": "multi_hop",
+    "question": "For Intel's fiscal 2025, how much larger was the pre-tax gain on the Altera divestiture than the net purchase consideration received, in billions of dollars?",
+    "gold_answer": "$1.3 billion ($5.6 billion gain versus $4.3 billion net consideration)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Net purchase consideration was $4.3 billion",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 20,
+          "quote": "On September 12, 2025, we completed the divestiture of 51% of Altera for net purchase consideration of $4.3 billion"
+        }
+      },
+      {
+        "fact": "Pre-tax gain was $5.6 billion",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 21,
+          "quote": "The Altera divestiture resulted in a pre-tax gain of $5.6 billion recognized within interest and other, net"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-006",
+    "draft_id": "multi-within-intc-10k-fy2025-04"
+  },
+  {
+    "category": "multi_hop",
+    "question": "At Intel's fiscal 2025 year-end (December 27, 2025), what was total debt minus total cash and short-term investments, in millions of dollars?",
+    "gold_answer": "$9,169 million ($46,585 million minus $37,416 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Total cash and short-term investments were $37,416 million",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 32,
+          "quote": "| Total cash and short-term investments | $ 37,416 | $ 22,062 |"
+        }
+      },
+      {
+        "fact": "Total debt was $46,585 million",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 32,
+          "quote": "| Total debt | $ 46,585 | $ 50,011 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-007",
+    "draft_id": "multi-within-intc-10k-fy2025-05"
+  },
+  {
+    "category": "multi_hop",
+    "question": "For Broadcom's fiscal year 2025, what was the combined amount, in millions of dollars, of cash dividends paid and common stock repurchased under its repurchase program?",
+    "gold_answer": "$13,592 million ($11,142 million dividends + $2,450 million repurchases)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Broadcom paid $11,142 million in cash dividends in fiscal year 2025",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 35,
+          "quote": "We paid $11,142 million in cash dividends."
+        }
+      },
+      {
+        "fact": "Broadcom repurchased $2,450 million of common stock in fiscal year 2025",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 35,
+          "quote": "We repurchased $2,450 million of common stock."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-008",
+    "draft_id": "multi-within-avgo-10k-fy2025-01"
+  },
+  {
+    "category": "multi_hop",
+    "question": "What share of Broadcom's total debt principal outstanding at November 2, 2025 (fiscal year 2025) was payable within the next fiscal year (fiscal 2026)? Express as a percentage rounded to one decimal.",
+    "gold_answer": "About 4.7% ($3,152 million of $67,120 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Total debt principal outstanding was $67,120 million as of November 2, 2025",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 78,
+          "quote": "| Total debt principal outstanding | $ | 67,120 | $ 69,847 |"
+        }
+      },
+      {
+        "fact": "Scheduled principal payments for fiscal 2026 were $3,152 million",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 79,
+          "quote": "| 2026 | $ 3,152 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-009",
+    "draft_id": "multi-within-avgo-10k-fy2025-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "In Broadcom's fiscal year 2025, the infrastructure software segment's operating income was what percentage of that segment's net revenue?",
+    "gold_answer": "About 76.8% ($20,765 million operating income on $27,029 million net revenue)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Infrastructure software net revenue was $27,029 million in fiscal 2025",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 41,
+          "quote": "| Infrastructure software | 27,029 | 21,478 | 5,551 | 26 % |"
+        }
+      },
+      {
+        "fact": "Infrastructure software operating income was $20,765 million in fiscal 2025",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 42,
+          "quote": "| Infrastructure software | 20,765 | 13,977 | 6,788 | 49 % |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-010",
+    "draft_id": "multi-within-avgo-10k-fy2025-03"
+  },
+  {
+    "category": "multi_hop",
+    "question": "How much larger was NVIDIA's research and development expense in its fiscal year 2026 than AMD's research and development expense in its fiscal year 2025, in millions of dollars?",
+    "gold_answer": "$10,406 million ($18,497 million for NVIDIA minus $8,091 million for AMD)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "NVIDIA's research and development expense for fiscal year 2026 was $18,497 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 51,
+          "quote": "| Research and development | 18,497 | 12,914 | 8,675 |"
+        }
+      },
+      {
+        "fact": "AMD's research and development expense for fiscal 2025 was $8,091 million",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 61,
+          "quote": "| Research and development | 8,091 | 6,456 | 5,872 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-011",
+    "draft_id": "multi-cross-financials-01"
+  },
+  {
+    "category": "multi_hop",
+    "question": "Which company reported higher net cash provided by operating activities for its latest fiscal year: Broadcom's fiscal year 2025 or Intel's fiscal 2025, and by how many millions of dollars?",
+    "gold_answer": "Broadcom, by $17,840 million ($27,537 million vs. $9,697 million)",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "Broadcom's net cash provided by operating activities in fiscal year 2025 was $27,537 million",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 45,
+          "quote": "| Net cash provided by operating activities | $ 27,537 | $ 19,962 |"
+        }
+      },
+      {
+        "fact": "Intel's net cash provided by operating activities in 2025 was $9,697 million",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 34,
+          "quote": "| Net cash provided by (used for) operating activities | $ 9,697 | $ 8,288 | $ 11,471 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-012",
+    "draft_id": "multi-cross-financials-02"
+  },
+  {
+    "category": "multi_hop",
+    "question": "What was the ratio of NVIDIA's fiscal year 2026 Data Center revenue to AMD's fiscal 2025 Data Center net revenue?",
+    "gold_answer": "About 11.6x ($193,737 million vs. $16,635 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "NVIDIA's Data Center revenue in fiscal year 2026 was $193,737 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 79,
+          "quote": "| Data Center | $ 193,737 | $ 115,186 | $ 47,525 |"
+        }
+      },
+      {
+        "fact": "AMD's Data Center net revenue in 2025 was $16,635 million",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 55,
+          "quote": "| Data Center | $ 16,635 | $ 12,579 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-013",
+    "draft_id": "multi-cross-financials-03"
+  },
+  {
+    "category": "multi_hop",
+    "question": "How much more did Broadcom pay in cash dividends in its fiscal year 2025 than NVIDIA paid in its fiscal year 2026, in millions of dollars?",
+    "gold_answer": "$10,168 million ($11,142 million for Broadcom vs. $974 million for NVIDIA)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Broadcom paid $11,142 million in dividends in fiscal year 2025",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 52,
+          "quote": "| Payments of dividends | (11,142) | (9,814) | (7,645) |"
+        }
+      },
+      {
+        "fact": "NVIDIA paid $974 million in cash dividends in fiscal year 2026",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 43,
+          "quote": "In fiscal year 2026, we paid cash dividends to our shareholders of $974 million."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-014",
+    "draft_id": "multi-cross-financials-04"
+  },
+  {
+    "category": "multi_hop",
+    "question": "Compare Intel's 2025 and AMD's 2025 gross margin as a percentage of net revenue: which was higher and by how many percentage points?",
+    "gold_answer": "AMD's was higher: 50% vs. Intel's 34.8%, about 15.2 percentage points",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "Intel's 2025 gross profit was 34.8% of net revenue",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 27,
+          "quote": "| Gross profit | 18,375 | 34.8 % | 17,345 | 32.7 % | 21,711 | 40.0 % |"
+        }
+      },
+      {
+        "fact": "AMD's gross margin in 2025 was 50%",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-financials",
+          "page": 56,
+          "quote": "| Gross margin | 50 % | 49 % |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-015",
+    "draft_id": "multi-cross-financials-05"
+  },
+  {
+    "category": "multi_hop",
+    "question": "Which had higher stock-based compensation expense, Broadcom in fiscal year 2025 or Intel in fiscal 2025, and what was the difference in millions of dollars?",
+    "gold_answer": "Broadcom, by $5,134 million ($7,568 million vs. $2,434 million)",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "Broadcom's total stock-based compensation expense in fiscal year 2025 was $7,568 million",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 42,
+          "quote": "Total stock-based compensation expense was $7,568 million and $5,670 million for fiscal years 2025 and 2024, respectively."
+        }
+      },
+      {
+        "fact": "Intel's share-based compensation in 2025 was $2,434 million",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-financials",
+          "page": 65,
+          "quote": "| Share-based compensation | 2,434 | 3,410 | 3,229 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-016",
+    "draft_id": "multi-cross-financials-07"
+  },
+  {
+    "category": "multi_hop",
+    "question": "How many times larger was NVIDIA's fiscal year 2026 operating income than Broadcom's fiscal year 2025 operating income?",
+    "gold_answer": "About 5.1x ($130,387 million vs. $25,484 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "NVIDIA's operating income in fiscal year 2026 was $130,387 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 51,
+          "quote": "| Operating income | 130,387 | 81,453 | 32,972 |"
+        }
+      },
+      {
+        "fact": "Broadcom's operating income in fiscal year 2025 was $25,484 million",
+        "evidence": {
+          "doc_id": "avgo-10k-fy2025-financials",
+          "page": 50,
+          "quote": "| Operating income | 25,484 | 13,463 | 16,207 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-017",
+    "draft_id": "multi-cross-financials-09"
+  },
+  {
+    "category": "multi_hop",
+    "question": "Comparing NVIDIA's fiscal year 2026 and AMD's fiscal year 2025 (year ended December 27, 2025), which company reported more employees at the end of its fiscal year, and what was the difference in approximate headcount?",
+    "gold_answer": "NVIDIA, with approximately 42,000 employees versus AMD's approximately 31,000, a difference of about 11,000",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "NVIDIA had approximately 42,000 employees at the end of fiscal year 2026",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-business",
+          "page": 11,
+          "quote": "As of the end of fiscal year 2026, we had approximately 42,000 employees in 38 countries; 31,000 were engaged in research and development and 11,000 were engaged in sales, marketing, operations, and administrative positions."
+        }
+      },
+      {
+        "fact": "AMD had approximately 31,000 employees as of December 27, 2025",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-business",
+          "page": 14,
+          "quote": "As of December 27, 2025, we had approximately 31,000 employees in our global workforce."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-018",
+    "draft_id": "multi-cross-business-01"
+  },
+  {
+    "category": "multi_hop",
+    "question": "AMD (fiscal 2025) and NVIDIA (fiscal 2026) both disclosed charges tied to the April 2025 U.S. license requirement on China-bound chips. Which company's charge was larger, and by how much?",
+    "gold_answer": "NVIDIA's $4.5 billion (H20) charge exceeded AMD's approximately $800 million (MI308) charge by about $3.7 billion",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "NVIDIA incurred a $4.5 billion H20 charge in Q1 fiscal 2026",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-business",
+          "page": 10,
+          "quote": "As a result of these requirements, we incurred a $4.5 billion charge in the first quarter of fiscal year 2026 associated with H20 for excess inventory and purchase obligations, as the demand for H20 products diminished."
+        }
+      },
+      {
+        "fact": "AMD incurred about $800 million in inventory and related charges in Q2 2025 for MI308",
+        "evidence": {
+          "doc_id": "amd-10k-fy2025-business",
+          "page": 29,
+          "quote": "As a result of the restriction, we incurred approximately $800 million in inventory and related charges in the second quarter of 2025."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-019",
+    "draft_id": "multi-cross-business-04"
+  },
+  {
+    "category": "multi_hop",
+    "question": "What is the difference between Intel's fiscal 2025 share of revenue from sales outside the U.S. and NVIDIA's fiscal 2026 share of revenue from sales outside the United States, in percentage points?",
+    "gold_answer": "39 percentage points (Intel 70% vs NVIDIA 31%)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Intel: sales outside the U.S. were 70% of revenue in 2025",
+        "evidence": {
+          "doc_id": "intc-10k-fy2025-business",
+          "page": 44,
+          "quote": "Sales outside the U.S. accounted for 70% of our revenue for 2025."
+        }
+      },
+      {
+        "fact": "NVIDIA: 31% of revenue in fiscal 2026 from sales outside the United States",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-business",
+          "page": 19,
+          "quote": "we generated 31% of our revenue in fiscal year 2026 from sales outside the United States."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "mh-020",
+    "draft_id": "multi-cross-business-06"
+  },
+  {
+    "category": "fresh",
+    "question": "In NVIDIA's second quarter of fiscal year 2027 (ended July 26, 2026), what was the maximum aggregate amount of NVIDIA's obligation under the guarantees with SB Energy Corp. for the PORTS Technology Campus in Pike County, Ohio?",
+    "gold_answer": "$105 billion",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "The SB Energy guarantee obligation is capped at $105 billion in the aggregate.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 26,
+          "quote": "with our obligation capped at $105 billion in the aggregate, subject to certain conditions including SB Energy, the lessor, satisfying applicable ready-for-service conditions."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "fr-001",
+    "draft_id": "fresh-only-01"
+  },
+  {
+    "category": "fresh",
+    "question": "What was the dollar change in NVIDIA's gains from equity securities, net, between the first half of fiscal 2026 and the first half of fiscal 2027 (six months ended July 26, 2026)?",
+    "gold_answer": "$21,634 million increase (from $2,073 million to $23,707 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Gains from equity securities, net: $23,707M in H1 FY2027 vs $2,073M in H1 FY2026, change $21,634M.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 30,
+          "quote": "| Gains from equity securities, net | 7,771 | 2,247 | 5,524 | 23,707 | 2,073 | 21,634 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "fr-002",
+    "draft_id": "fresh-only-03"
+  },
+  {
+    "category": "fresh",
+    "question": "How much did NVIDIA repurchase in shares and dollars of its common stock during the second quarter of fiscal year 2027, and how much repurchase authorization remained as of July 26, 2026?",
+    "gold_answer": "94 million shares for $19.7 billion; $99.3 billion remaining authorization",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "Q2 FY2027 repurchases were 94 million shares for $19.7 billion.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 21,
+          "quote": "We repurchased 94 million and 67 million shares of our common stock for $19.7 billion and $9.7 billion during the second quarter of fiscal years 2027 and 2026, respectively,"
+        }
+      },
+      {
+        "fact": "Remaining authorization was $99.3 billion as of July 26, 2026.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 21,
+          "quote": "As of July 26, 2026, we were authorized, subject to certain specifications, to repurchase up to $99.3 billion of our common stock."
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "fr-003",
+    "draft_id": "fresh-only-05"
+  },
+  {
+    "category": "fresh",
+    "question": "In NVIDIA's Q2 fiscal 2027 (three months ended July 26, 2026), what was Graphics segment operating income as a percentage of Graphics segment revenue?",
+    "gold_answer": "About 49.2% ($3,899 million / $7,922 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Graphics revenue was $7,922 million in Q2 FY2027.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 22,
+          "quote": "| Revenue | $ 88,299 | $ 7,922 | $ 96,221 |"
+        }
+      },
+      {
+        "fact": "Graphics operating income was $3,899 million in Q2 FY2027.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 22,
+          "quote": "| Operating income | $ 62,696 | $ 3,899 | $ 66,595 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "fr-004",
+    "draft_id": "fresh-only-07"
+  },
+  {
+    "category": "fresh",
+    "question": "What was NVIDIA's Taiwan-headquartered customer revenue for the second quarter of fiscal 2027, and what share of total Q2 revenue did it represent?",
+    "gold_answer": "$26,985 million, about 28.0% of $96,221 million total revenue",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "Taiwan revenue was $26,985 million and total revenue $96,221 million in Q2 FY2027.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 23,
+          "quote": "| Taiwan | 26,985 | 8,902 | 38,991 | 16,550 |"
+        }
+      },
+      {
+        "fact": "Total revenue in Q2 FY2027 was $96,221 million.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 23,
+          "quote": "| Total revenue | $ 96,221 | $ 46,743 | $ 177,837 | $ 90,805 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "fr-005",
+    "draft_id": "fresh-only-08"
+  },
+  {
+    "category": "fresh",
+    "question": "What were NVIDIA's AI Clouds, Industrial, & Enterprise revenue and its year-over-year growth for the second quarter of fiscal 2027?",
+    "gold_answer": "$40,313 million, up 138% year over year",
+    "answer_type": "text",
+    "required_facts": [
+      {
+        "fact": "ACIE revenue was $40,313 million in Q2 FY2027, up 138% year over year.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 27,
+          "quote": "| AI Clouds, Industrial, & Enterprise | 40,313 | 32,196 | 16,928 | 25 % | 138 % |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "fr-006",
+    "draft_id": "fresh-only-10"
+  },
+  {
+    "category": "fresh",
+    "question": "How much did NVIDIA's long-term debt increase between January 25, 2026 and July 26, 2026 (Q2 fiscal 2027 balance sheet)?",
+    "gold_answer": "$24,897 million (from $7,469 million to $32,366 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Long-term debt was $32,366 million at Jul 26, 2026 and $7,469 million at Jan 25, 2026.",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 5,
+          "quote": "| Long-term debt | 32,366 | 7,469 |"
+        }
+      }
+    ],
+    "requires_base_corpus": false,
+    "id": "fr-007",
+    "draft_id": "fresh-only-12"
+  },
+  {
+    "category": "fresh",
+    "question": "NVIDIA's Q2 fiscal 2027 quarterly revenue was what percentage of its full fiscal year 2026 revenue?",
+    "gold_answer": "About 44.6% ($96,221 million vs. $215,938 million)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Q2 FY2027 revenue was $96,221 million",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 3,
+          "quote": "| Revenue | $ 96,221 | $ 46,743 | $ 177,837 | $ 90,805 |"
+        }
+      },
+      {
+        "fact": "FY2026 revenue was $215,938 million",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 51,
+          "quote": "| Revenue | $ 215,938 | $ 130,497 | $ 60,922 |"
+        }
+      }
+    ],
+    "requires_base_corpus": true,
+    "id": "fr-008",
+    "draft_id": "fresh-combined-03"
+  },
+  {
+    "category": "fresh",
+    "question": "How much larger were NVIDIA's supply and capacity commitments as of July 26, 2026 (Q2 fiscal 2027) than its manufacturing, supply, and capacity commitments as of January 25, 2026 (end of fiscal 2026)?",
+    "gold_answer": "$183.8 billion ($279 billion vs. $95.2 billion)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Supply and capacity commitments reached $279 billion as of July 26, 2026",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 25,
+          "quote": "We have significantly increased our supply and capacity commitments from $119 billion last quarter to $279 billion as of July 26, 2026 to meet future demand."
+        }
+      },
+      {
+        "fact": "Commitments were $95.2 billion as of January 25, 2026",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 70,
+          "quote": "As of January 25, 2026, these commitments were $95.2 billion, of which substantially all will be paid through fiscal year 2027."
+        }
+      }
+    ],
+    "requires_base_corpus": true,
+    "id": "fr-009",
+    "draft_id": "fresh-combined-04"
+  },
+  {
+    "category": "fresh",
+    "question": "How much larger was NVIDIA's remaining share repurchase authorization as of July 26, 2026 (Q2 fiscal 2027) than as of January 25, 2026 (end of fiscal 2026)?",
+    "gold_answer": "$40.8 billion ($99.3 billion vs. $58.5 billion)",
+    "answer_type": "number",
+    "required_facts": [
+      {
+        "fact": "Authorization remaining was $99.3 billion as of July 26, 2026",
+        "evidence": {
+          "doc_id": "nvda-10q-fy2027q2",
+          "page": 21,
+          "quote": "As of July 26, 2026, we were authorized, subject to certain specifications, to repurchase up to $99.3 billion of our common stock."
+        }
+      },
+      {
+        "fact": "Authorization remaining was $58.5 billion as of January 25, 2026",
+        "evidence": {
+          "doc_id": "nvda-10k-fy2026-financials",
+          "page": 33,
+          "quote": "As of January 25, 2026, we were authorized, subject to certain specifications, to repurchase up to $58.5 billion of our common stock."
+        }
+      }
+    ],
+    "requires_base_corpus": true,
+    "id": "fr-010",
+    "draft_id": "fresh-combined-06"
+  }
+]

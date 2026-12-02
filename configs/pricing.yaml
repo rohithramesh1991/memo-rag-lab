@@ -1,0 +1,27 @@
+# USD per million tokens, Claude API first-party, global routing, standard (non-batch) rates.
+# Confirmed against https://platform.claude.com/docs/en/about-claude/pricing on 2026-12-02.
+as_of: "2026-12-02"
+source: https://platform.claude.com/docs/en/about-claude/pricing
+
+anthropic:
+  claude-sonnet-5-5:
+    tiers:
+      - {max_prompt_tokens: null, input: 2.00, output: 10.00, cache_write_5m: 2.50, cache_write_1h: 4.00, cache_read: 0.10}
+  # Server-side refusal fallback target for Sonnet 5.5 (cyber / frontier_llm declines).
+  claude-sonnet-5:
+    tiers:
+      - {max_prompt_tokens: null, input: 2.00, output: 10.00, cache_write_5m: 2.50, cache_write_1h: 4.00, cache_read: 0.20}
+  # Haiku 5.5 is priced by prompt length. Prompt length counts all input tokens,
+  # including cache reads and cache writes; each request is priced on its own.
+  claude-haiku-5-5:
+    tiers:
+      - {max_prompt_tokens: 100000, input: 0.10, output: 0.50, cache_write_5m: 0.125, cache_write_1h: 0.20, cache_read: 0.01}
+      - {max_prompt_tokens: null, input: 0.50, output: 2.50, cache_write_5m: 0.625, cache_write_1h: 1.00, cache_read: 0.05}
+
+# Local compute pricing. These are placeholders to set before Phase 4 reporting.
+local_compute:
+  confirmed: false
+  gpu_board_power_w: 150         # RTX 3080 Ti Laptop; replace with sampled nvidia-smi power draw
+  electricity_usd_per_kwh: 0.15  # set to your tariff
+  cloud_gpu_usd_per_hour: 0.40   # comparable 16-24 GB cloud GPU; record provider and date when set
+  cloud_gpu_reference: "TBD"
