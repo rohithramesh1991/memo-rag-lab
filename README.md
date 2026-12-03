@@ -32,6 +32,13 @@ Brackets: 95% bootstrap intervals over questions. With 20 questions per category
 few points are noise. Every number here is regenerated from saved run artifacts by
 `eval/report.py`; the full tables are in [results/summary.md](results/summary.md).
 
+**Interactive version:** [results/dashboard.html](results/dashboard.html) has every chart with
+hover details and a table view, plus a question explorer that puts RAG's and MeMo's answers to
+each question side by side with the gold answer and evidence, the judge's verdicts, the pages RAG
+retrieved and MeMo's full Executive-memory conversation, before and after the update. It is one
+self-contained file that loads nothing from the network: download it and open it in a browser, or
+serve it with GitHub Pages (GitHub itself shows `.html` files as source).
+
 ## What was compared
 
 **Corpus.** Eight excerpts (business and risk factors; MD&A and financial notes) from the
@@ -308,11 +315,11 @@ estimate first.
 | Pre-update eval | `eval/run_eval.py --systems rag memo closed_book`, then `eval/judge.py --run <id>` | $3.02 + $2.66 judge |
 | Updates | `pipelines/rag/update.py --doc-id nvda-10q-fy2027q2 --table chunks_updated --copy-from chunks`, `pipelines/memo/update.py` | 35 s / 54 min, $0.47 |
 | Post-update eval | `eval/run_eval.py --phase post --systems rag memo`, then `eval/judge.py --run <id>` | $2.92 + $2.69 judge |
-| Report | `eval/report.py` | seconds, no API |
+| Report and dashboard | `eval/report.py` | seconds, no API |
 
 All commands run as `uv run python <path>`. Model IDs, paths and hyperparameters are in
 [configs/default.yaml](configs/default.yaml), prices in [configs/pricing.yaml](configs/pricing.yaml),
-and the runs behind each reported number under `report:` in the config. `uv run pytest` runs 120
+and the runs behind each reported number under `report:` in the config. `uv run pytest` runs 123
 offline tests (3 more need the GPU).
 
 ## Repository layout
@@ -324,11 +331,11 @@ src/memo_rag_lab/
   rag/        contextualize, index, retrieve, answer
   memo/       data synthesis, QLoRA training, memory model serving, Executive protocol, update
   evaluation/ systems, runner, judge, numeric match, bootstrap statistics
-  report/     report data, charts, summary.md
+  report/     report data, charts, summary.md, the interactive dashboard
   llm.py      the only Anthropic SDK caller: usage and cost per request
 pipelines/    rag/ and memo/ entry points
 eval/         eval-set building, run_eval, judge, baselines, spotcheck, report
-results/      summary.md, charts/, runs/<run_id>/ (answers, judgments, telemetry), judge_spotcheck/
+results/      dashboard.html, summary.md, charts/, runs/<run_id>/ (answers, judgments, telemetry), judge_spotcheck/
 ```
 
 ## Credits

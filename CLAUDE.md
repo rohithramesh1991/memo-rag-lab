@@ -55,7 +55,7 @@ memo-rag-lab/
 │   ├── textmatch.py          # quote normalisation for validators and hit rates
 │   ├── rag/                  # contextualize.py  index.py  retrieve.py  answer.py (System A library)
 │   ├── evaluation/           # systems.py  baselines.py  runner.py  judge.py  numeric.py  stats.py
-│   ├── report/               # data.py (every reported number)  charts.py  summary.py
+│   ├── report/               # data.py (every reported number)  charts.py  summary.py  dashboard.py + dashboard_template.html
 │   ├── llm.py                # the only place that calls the Anthropic SDK
 │   ├── telemetry.py          # timed stages, peak VRAM, JSONL events
 │   └── gpu.py                # VRAM cap and guard
@@ -70,7 +70,7 @@ memo-rag-lab/
 ├── tests/
 ├── models/    # LoRA adapters (git-ignored)
 ├── index/     # LanceDB tables (git-ignored)
-└── results/   runs/<run_id>/  summary.md  charts/  report_data.json  training_summaries.json  judge_spotcheck/
+└── results/   runs/<run_id>/  summary.md  charts/  dashboard.html  report_data.json  training_summaries.json  judge_spotcheck/
 ```
 
 `pipelines/`, `eval/` and `scripts/` hold entry-point scripts run by path, not importable packages (the numbered MeMo files cannot be imported anyway). Anything two scripts share moves into `src/memo_rag_lab/`.
@@ -136,7 +136,8 @@ uv run python eval/judge.py --run <run_id>                                # judg
 uv run python eval/baselines.py --dry-run                                 # closed-book alone (= --systems closed_book)
 uv run python eval/spotcheck.py                                          # blind 10-answer sheet -> results/judge_spotcheck/
 uv run python eval/spotcheck.py --score                                  # after hand grading: agreement with the judge
-uv run python eval/report.py                                             # summary.md, charts, report_data.json (no API); --pre/--post override
+uv run python eval/report.py                                             # summary.md, charts, report_data.json, dashboard.html (no API); --pre/--post override
+uv run python eval/report.py --dashboard-only                            # rebuild dashboard.html from the existing report_data.json
 
 # quality
 uv run pytest
@@ -396,6 +397,8 @@ Report from it: ingestion or training time, API cost and compute cost split into
 - Cost accounting: build = shared Docling parse (counted in both systems) + RAG ingest or MeMo data synthesis + training; GPU time priced at the cloud rate for every GPU stage, electricity only where power was sampled (training). Per-query GPU time (RAG embed + rerank, MeMo memory) is under $0.002 per answer. Results: build RAG $0.31 vs MeMo $7.28 (23x); add one filing $0.012 vs $0.75; 100 answers $1.14 vs $4.88 (closed-book $0.17).
 - Outcome classes are exclusive (abstained > contradicts > correct > incomplete); post-update MeMo mh-005 is both judged correct and flagged, so counts as a contradiction (it is a base question, not in the chart's fresh rows).
 - Charts follow the dataviz skill: system colors are the reference palette's first three slots (RAG blue `#257de0`, MeMo orange `#f47230`, closed-book aqua `#00b894`), validated all-pairs for CVD; orange and aqua are under 3:1 contrast on white, so every chart carries value labels and summary.md is the table view. Outcome colors use the status palette with labels. Bars are capped in thickness with rounded data ends (`rrect`, pixel-circular corners computed from the axes transform, so axis limits must be set before drawing). 1800x1012 PNGs, takeaway titles computed from the data, auto-shrunk if too wide. Fonts: Segoe UI, falling back to DejaVu Sans. seaborn is not used by the charts.
+- **Dashboard** (`results/dashboard.html`, built 2026-12-03 by `report/dashboard.py` from `report_data.json`, the eval questions, both eval runs' answers and judgments, and the update runs' stage timings): one self-contained 1.0 MB HTML file, no network requests (data embedded as `<script type="application/json">` with `</` escaped; every data string inserted with `textContent`). Sections: hero and KPI tiles; accuracy (with intervals); outcomes (click a segment to filter the explorer); update before/after slopes; update time by stage; cost (API solid, GPU light); per-question latency strip (log scale, click a dot to open the question); MeMo protocol tiles and probe curve; a question explorer (before/after-update toggle, category, outcome pairs incl. "changed by the update", search, deep links `#q=<id>&run=pre|post`) with gold answer and evidence, each system's answer, judge verdicts per fact, contradiction reasons, the v1 hallucination note, RAG's retrieved documents and pages (gold page ±1, new 10-Q; no chunk text) and MeMo's compact Executive-memory trace. Vanilla SVG charts drawn from CSS tokens, light and dark themes (validated dark steps `#338ced`/`#e76624`/`#00a888`), a theme toggle, hover and keyboard tooltips, and a table view on every chart. Checked in headless Chrome: no console errors, all 10 SVGs and 50 questions render, a scripted interaction test (table toggle, chart-to-explorer filter giving 23 MeMo contradictions, outcome-pair counts 19/2/14/15/18 that reconcile with the judgments, run toggle, search, focus tooltip) and no horizontal scroll at 375 px. `tests/test_report.py` covers trace compaction, the gold/new page flags and the script-escape. GitHub shows `.html` as source: open locally or serve with GitHub Pages.
+- **Git (2026-12-03):** Phase 4 committed as `1629d3b` on `phase-4-eval`, Phase 5 as `80366ac` on `phase-5-report`; `main` fast-forwarded to `80366ac` (history linear: Phase 1 -> 2 -> 3a -> 3 -> 4 -> 5). The dashboard and the file-handle fixes in `runner.done_keys` / `report.data.load_jsonl` are not yet committed.
 - `tests/test_report.py`: outcome precedence, summary events excluded from cost, runner-matching percentiles, two-way GPU pricing, the cost roll-up (shared parse, unsampled energy left empty), the update comparison, probe labelling, money formatting.
 - **README** (written 2026-12-03 for engineers and hiring managers reading the repo or a LinkedIn link): verdict and key table first, then systems, results with charts, where each architecture wins, methodology notes (fairness, judge v2 disclosure with before/after counts, spot check, imperfect blinding, near-duplicate filter, MaxP reranking, repeated facts, no sampling control, latency, hallucination scope), the 11 deviations, limitations (incl. cloud-GPU basis: $0.35/h marketplace vs about $1/h hyperscaler on-demand A10G; Qwen licence) and reproduction with measured cost per stage. Paper authors are not named (unverified); the README cites the arXiv id and official repo.
 

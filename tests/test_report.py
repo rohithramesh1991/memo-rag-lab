@@ -156,3 +156,74 @@ def test_usd_keeps_small_amounts_visible():
     assert usd(0.0095) == "$0.0095"
     assert usd(0.012) == "$0.012"
     assert usd(7.284) == "$7.28"
+
+
+# --- dashboard ------------------------------------------------------------------------------
+
+
+def test_compact_trace_keeps_turns_questions_and_conflicts():
+    from memo_rag_lab.report.dashboard import compact_trace
+
+    trace = {
+        "grounding": {"qa": [{"question": "Q1", "answer": "A1"}]},
+        "entity": [
+            {"turn": "1", "reasoning": "named", "decision": "exhaust", "qa": [], "known_facts": []}
+        ],
+        "answer": [
+            {
+                "turn": "1",
+                "assessment": "conflict",
+                "reasoning": "ask again",
+                "decision": "continue",
+                "qa": [{"question": "Q2", "answer": "A2"}],
+                "known_facts": [{"fact": "F1"}],
+                "new_memory_response_evaluation": [
+                    {"contradiction_detail": "None"},
+                    {"contradiction_detail": "3.6 vs 16.6"},
+                ],
+            }
+        ],
+    }
+    steps = compact_trace(trace)
+    assert [(st["stage"], st["turn"]) for st in steps] == [
+        ("grounding", 0),
+        ("entity", 1),
+        ("answer", 1),
+    ]
+    assert steps[0]["qa"] == [["Q1", "A1"]]
+    assert steps[2]["contradictions"] == ["3.6 vs 16.6"] and steps[2]["facts"] == ["F1"]
+    assert compact_trace(None) == []
+
+
+def test_answer_view_marks_gold_and_new_pages():
+    from types import SimpleNamespace
+
+    from memo_rag_lab.report.dashboard import answer_view
+
+    q = SimpleNamespace(
+        required_facts=[SimpleNamespace(evidence=SimpleNamespace(doc_id="d", page=55))]
+    )
+    a = {
+        "system": "rag",
+        "answer": "x",
+        "ok": True,
+        "retrieved": [
+            {"doc_id": "d", "pages": [54], "rerank_score": 0.9},
+            {"doc_id": "d", "pages": [57], "rerank_score": 0.8},
+            {"doc_id": "new", "pages": [3], "rerank_score": 0.7},
+        ],
+        "retrieval_ms": {"a": 500.0, "b": 250.0},
+    }
+    v = answer_view(a, _j("q", correct=True), q, "new")
+    assert [r["gold"] for r in v["retrieved"]] == [True, False, False]
+    assert [r["new"] for r in v["retrieved"]] == [False, False, True]
+    assert v["retrieval_s"] == 0.75 and v["outcome"] == "correct"
+
+
+def test_render_cannot_close_the_data_script_early():
+    from memo_rag_lab.report.dashboard import PLACEHOLDER, render
+
+    html = render({"answer": "</script><script>alert(1)</script>"})
+    assert PLACEHOLDER not in html
+    blob = html.split('id="dashboard-data">', 1)[1].split("</script>", 1)[0]
+    assert json.loads(blob.replace("<\/", "</"))["answer"].startswith("</script>")

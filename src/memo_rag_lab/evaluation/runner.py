@@ -66,10 +66,11 @@ def done_keys(path: Path) -> set[tuple[str, str]]:
     if not path.exists():
         return set()
     keys = set()
-    for line in path.open(encoding="utf-8"):
-        if line.strip():
-            r = json.loads(line)
-            keys.add((r["system"], r["question_id"]))
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                r = json.loads(line)
+                keys.add((r["system"], r["question_id"]))
     return keys
 
 

@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG vs MeMo benchmark</title>
+<meta name="description" content="Hybrid RAG against MeMo (Memory as a Model) on SEC 10-K filings: accuracy, hallucination, cost, latency, update agility, and every answer side by side.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --surface-2: #f4f4f4;
+  --ink: #191919; --ink-2: #666666; --ink-3: #8c8c8c;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11, 11, 11, 0.10); --hover: rgba(11, 11, 11, 0.045);
+  --rag: #257de0; --memo: #f47230; --cb: #00b894;
+  --good: #0aac23; --warn: #fbb315; --bad: #dc3c3d; --none: #cfcfcf;
+  --on-good: #ffffff; --on-warn: #0b0b0b; --on-bad: #ffffff; --on-none: #0b0b0b;
+  --good-ink: #006c10; --bad-ink: #b3261e; --focus: #257de0;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --surface-2: #222222;
+    --ink: #efefef; --ink-2: #9c9c9c; --ink-3: #777777;
+    --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10); --hover: rgba(255, 255, 255, 0.05);
+    --rag: #338ced; --memo: #e76624; --cb: #00a888;
+    --none: #4a4a4a; --on-none: #efefef; --good-ink: #53c556; --bad-ink: #ff8a80; --focus: #338ced;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --surface-2: #222222;
+  --ink: #efefef; --ink-2: #9c9c9c; --ink-3: #777777;
+  --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10); --hover: rgba(255, 255, 255, 0.05);
+  --rag: #338ced; --memo: #e76624; --cb: #00a888;
+  --none: #4a4a4a; --on-none: #efefef; --good-ink: #53c556; --bad-ink: #ff8a80; --focus: #338ced;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--focus); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 720px) { .wrap { padding: 0 28px; } }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 8px; background: var(--surface); padding: 6px 10px; z-index: 30; }
+
+header.hero { padding-top: 40px; padding-bottom: 20px; }
+.hero h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.01em; }
+.hero .lede { font-size: 17px; max-width: 72ch; margin: 0 0 10px; }
+.hero .meta { color: var(--ink-2); font-size: 13.5px; max-width: 90ch; margin: 0; }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+
+nav.tabs { position: sticky; top: 0; z-index: 20; background: var(--page); background: color-mix(in srgb, var(--page) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
+nav.tabs .wrap { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs a { flex: none; padding: 12px 0; color: var(--ink-2); text-decoration: none; font-size: 14px; border-bottom: 2px solid transparent; }
+nav.tabs a:hover { color: var(--ink); }
+nav.tabs a.on { color: var(--ink); border-bottom-color: var(--ink); }
+
+section { padding: 28px 0 8px; scroll-margin-top: 52px; }
+section > h2 { font-size: 22px; margin: 0 0 4px; }
+section > p.intro { color: var(--ink-2); margin: 0 0 16px; max-width: 80ch; }
+
+button { font: inherit; color: inherit; }
+.ghost { background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.ghost:hover { background: var(--hover); color: var(--ink); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; padding: 2px; background: var(--surface); }
+.seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; font-size: 13.5px; color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--border); }
+select, input[type="search"] { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; max-width: 100%; }
+
+.grid2 { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 980px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+figure.card, .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 18px 14px; margin: 0 0 16px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.card-head h3 { font-size: 16px; margin: 0; line-height: 1.35; }
+.card-head .sub { color: var(--ink-2); font-size: 13.5px; margin: 4px 0 0; max-width: 75ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 4px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.lk { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+.plot { width: 100%; margin-top: 8px; }
+.plot svg { display: block; overflow: visible; }
+figcaption { color: var(--ink-2); font-size: 12.5px; margin-top: 8px; }
+.hit { cursor: pointer; }
+.hit:focus { outline: none; }
+.hit:focus-visible { stroke: var(--ink); stroke-width: 1.5; }
+.lift { filter: brightness(1.12); }
+.table-box { overflow-x: auto; margin-top: 10px; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+.tbl th { color: var(--ink-2); font-weight: 600; }
+.tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 0 0 16px; }
+@media (min-width: 760px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.kpi .label { color: var(--ink-2); font-size: 13px; margin-bottom: 8px; min-height: 2.6em; }
+.kpi .row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.kpi .row + .row { margin-top: 4px; }
+.kpi .who { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13px; }
+.kpi .val { font-size: 20px; font-weight: 600; }
+.kpi .row.small .val { font-size: 15px; font-weight: 500; color: var(--ink-2); }
+
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16); font-size: 13px; max-width: 340px; }
+#tip .tip-title { color: var(--ink-2); font-size: 12px; margin-bottom: 4px; }
+#tip .tip-row { display: flex; align-items: center; gap: 7px; }
+#tip .tip-row strong { font-size: 14px; }
+#tip .tip-row span:last-child { color: var(--ink-2); }
+#tip .tip-note { color: var(--ink-2); font-size: 12px; margin-top: 5px; overflow-wrap: anywhere; }
+
+/* explorer */
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+.controls input[type="search"] { flex: 1 1 200px; }
+.chipbar { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px; }
+.filterchip { display: inline-flex; gap: 6px; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 4px 3px 10px; font-size: 13px; }
+.filterchip button { border: 0; background: transparent; cursor: pointer; color: var(--ink-2); padding: 0 6px; font-size: 15px; line-height: 1; }
+.explorer { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 1000px) { .explorer { grid-template-columns: 330px minmax(0, 1fr); } }
+.qlist { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: auto; max-height: 360px; }
+@media (min-width: 1000px) { .qlist { position: sticky; top: 60px; max-height: calc(100vh - 80px); } }
+.qcount { color: var(--ink-2); font-size: 12.5px; padding: 10px 12px 6px; border-bottom: 1px solid var(--grid); }
+.qitem { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--grid); background: transparent; padding: 10px 12px; cursor: pointer; }
+.qitem:hover { background: var(--hover); }
+.qitem[aria-current="true"] { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--ink); }
+.qitem .top { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2); }
+.qitem .qid { font-family: var(--mono); color: var(--ink); }
+.qitem .qtext { font-size: 13.5px; margin: 3px 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.marks { display: flex; gap: 10px; font-size: 12px; color: var(--ink-2); }
+.mark { display: inline-flex; gap: 4px; align-items: center; }
+.ico { font-weight: 700; width: 1.1em; text-align: center; display: inline-block; }
+.ico.correct { color: var(--good); } .ico.partial { color: var(--warn); } .ico.hallucinated { color: var(--bad); } .ico.abstained, .ico.failed { color: var(--ink-3); }
+.tag { font-size: 11.5px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; color: var(--ink-2); white-space: nowrap; }
+.detail { min-width: 0; }
+.qcard { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+.qcard .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--ink-2); font-size: 13px; }
+.qcard h3 { font-size: 18px; line-height: 1.4; margin: 8px 0 12px; }
+.gold { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+.gold .k { color: var(--ink-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.gold .v { font-weight: 600; }
+ol.facts { margin: 0; padding-left: 20px; }
+ol.facts li { margin-bottom: 10px; }
+blockquote { margin: 4px 0 0; padding: 6px 10px; border-left: 3px solid var(--axis); color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
+.src { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+.answers { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.ans { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+.ans header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ans h4 { margin: 0; font-size: 15px; }
+.ans .keybar { width: 4px; height: 18px; border-radius: 2px; }
+.badge { display: inline-flex; gap: 5px; align-items: center; border-radius: 999px; padding: 2px 9px 2px 6px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--border); background: var(--surface-2); }
+.ans .stats { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--ink-2); font-size: 12.5px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.ans .text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 10px; }
+ul.verdicts { list-style: none; padding: 0; margin: 0 0 10px; font-size: 13px; }
+ul.verdicts li { display: flex; gap: 6px; margin-bottom: 4px; }
+.note { font-size: 12.5px; color: var(--ink-2); background: var(--surface-2); border-radius: 8px; padding: 6px 9px; margin: 0 0 8px; }
+.note.bad { color: var(--bad-ink); }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--ink-2); font-size: 13px; padding: 4px 0; }
+summary:hover { color: var(--ink); }
+details > *:not(summary) { font-size: 13px; }
+.ret td .pill { font-size: 11px; border-radius: 999px; padding: 0 6px; border: 1px solid var(--border); margin-left: 4px; white-space: nowrap; }
+ol.steps { list-style: none; padding: 0; margin: 6px 0 0; }
+ol.steps > li { border-left: 2px solid var(--grid); padding: 2px 0 10px 12px; margin-left: 4px; }
+.step-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px; }
+.step-head .stage { font-weight: 600; }
+.step-head .dec { color: var(--ink-2); border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; }
+.exec { color: var(--ink-2); margin: 4px 0; }
+ol.qa { list-style: none; padding: 0; margin: 4px 0; }
+ol.qa li { margin: 0 0 6px; padding: 6px 8px; background: var(--surface-2); border-radius: 8px; }
+ol.qa .who { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); margin-right: 6px; }
+.empty { color: var(--ink-2); padding: 24px; text-align: center; }
+
+.method p, .method li { max-width: 85ch; }
+.method li { margin-bottom: 6px; }
+footer { color: var(--ink-2); font-size: 13px; padding-top: 24px; padding-bottom: 40px; margin-top: 24px; }
+footer::before { content: ""; display: block; border-top: 1px solid var(--border); margin-bottom: 20px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<a class="skip" href="#explorer">Skip to the question explorer</a>
+<header class="hero wrap">
+  <div class="hero-top">
+    <div>
+      <h1>Is RAG obsolete? Hybrid RAG against MeMo on SEC 10-K filings</h1>
+    </div>
+    <button class="ghost" id="theme" type="button" title="Switch colour theme" style="flex:none;white-space:nowrap">Theme: auto</button>
+  </div>
+  <p class="lede" id="lede"></p>
+  <p class="meta" id="meta"></p>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#update">New filing</a>
+    <a href="#cost">Cost and speed</a>
+    <a href="#memory">Inside MeMo</a>
+    <a href="#explorer">Question explorer</a>
+    <a href="#method">Method</a>
+  </div>
+</nav>
+<main class="wrap">
+  <section id="overview">
+    <h2>Overview</h2>
+    <p class="intro">50 eval questions: 20 single-hop and 20 multi-hop on the 10-Ks, and 10 answerable only from a later 10-Q that each system had to absorb mid-experiment. Hover or focus any mark for its numbers; every chart has a table view.</p>
+    <div class="kpis" id="kpis"></div>
+    <div id="c-accuracy"></div>
+    <div id="c-outcomes"></div>
+  </section>
+  <section id="update">
+    <h2>Adding a new filing</h2>
+    <p class="intro">Both systems absorbed NVIDIA's 10-Q for Q2 FY2027, then answered all 50 questions again. The fresh questions measure learning; the base questions measure forgetting or interference.</p>
+    <div id="c-slopes"></div>
+    <div id="c-agility"></div>
+  </section>
+  <section id="cost">
+    <h2>Cost and speed</h2>
+    <p class="intro" id="cost-intro"></p>
+    <div id="c-cost"></div>
+    <div id="c-latency"></div>
+  </section>
+  <section id="memory">
+    <h2>Inside MeMo</h2>
+    <p class="intro">A Sonnet 5.5 Executive that never sees documents asks a fine-tuned Qwen2.5-3B memory model sub-questions, then answers from its replies.</p>
+    <div class="kpis" id="memo-kpis"></div>
+    <div id="c-probe"></div>
+  </section>
+  <section id="explorer">
+    <h2>Question explorer</h2>
+    <p class="intro">Every eval question with each system's answer, the judge's verdicts, RAG's retrieved pages and MeMo's full Executive-memory conversation.</p>
+    <div class="controls" role="group" aria-label="Explorer filters">
+      <div class="seg" id="runseg" role="group" aria-label="Run">
+        <button type="button" data-run="pre" aria-pressed="true">Before the update</button>
+        <button type="button" data-run="post" aria-pressed="false">After the update</button>
+      </div>
+      <label class="vh" for="fcat">Category</label>
+      <select id="fcat">
+        <option value="all">All categories</option>
+        <option value="single_hop">Single-hop</option>
+        <option value="multi_hop">Multi-hop</option>
+        <option value="fresh">Fresh 10-Q</option>
+      </select>
+      <label class="vh" for="fpair">Outcome</label>
+      <select id="fpair">
+        <option value="all">All outcomes</option>
+        <option value="rag_only">RAG correct, MeMo not</option>
+        <option value="memo_only">MeMo correct, RAG not</option>
+        <option value="both">Both correct</option>
+        <option value="neither">Neither correct</option>
+        <option value="memo_contra">MeMo contradicts the filing</option>
+        <option value="changed">Changed by the update</option>
+      </select>
+      <label class="vh" for="fq">Search questions</label>
+      <input type="search" id="fq" placeholder="Search questions and answers">
+    </div>
+    <div class="chipbar" id="chipbar"></div>
+    <div class="explorer">
+      <div class="qlist" id="qlist" aria-label="Questions"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+  <section id="method" class="method">
+    <h2>Method and caveats</h2>
+    <div id="method-body"></div>
+  </section>
+</main>
+<footer class="wrap" id="footer"></footer>
+<div id="tip" role="tooltip" hidden></div>
+<noscript><p class="wrap">This dashboard needs JavaScript. The same numbers are in results/summary.md.</p></noscript>
+<script type="application/json" id="dashboard-data">__DASHBOARD_DATA__</script>
+<script>
+(() => {
+'use strict';
+const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
+const R = DATA.report;
+const SYSTEMS = ['rag', 'memo', 'closed_book'];
+const SYS = {
+  rag: { name: 'Hybrid RAG', short: 'RAG', color: '--rag' },
+  memo: { name: 'MeMo', short: 'MeMo', color: '--memo' },
+  closed_book: { name: 'Closed-book Sonnet', short: 'Closed-book', color: '--cb' },
+};
+const OUT = {
+  correct: { name: 'Correct', short: 'Correct', icon: '✓', color: '--good', on: '--on-good' },
+  partial: { name: 'Incomplete, no contradiction', short: 'Incomplete', icon: '◐', color: '--warn', on: '--on-warn' },
+  hallucinated: { name: 'Contradicts the filing', short: 'Contradicts', icon: '✕', color: '--bad', on: '--on-bad' },
+  abstained: { name: 'Abstained', short: 'Abstained', icon: '○', color: '--none', on: '--on-none' },
+  failed: { name: 'Failed', short: 'Failed', icon: '!', color: '--none', on: '--on-none' },
+};
+const ORDER = ['correct', 'partial', 'hallucinated', 'abstained'];
+const CAT = { single_hop: 'Single-hop', multi_hop: 'Multi-hop', fresh: 'Fresh 10-Q' };
+const Q = DATA.questions;
+const QBY = Object.fromEntries(Q.map(q => [q.id, q]));
+const A = DATA.answers;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- DOM helpers: every data string goes in as text, never as HTML ---------- */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
+  return e;
+}
+const NS = 'http://www.w3.org/2000/svg';
+function s(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function stext(parent, x, y, str, attrs) {
+  const t = s('text', Object.assign({ x, y, fill: css('--ink-2'), 'font-size': 12, 'font-family': 'inherit' }, attrs || {}), parent);
+  t.textContent = str;
+  return t;
+}
+function rpath(x, y, w, hh, r, c) {
+  c = c || { tl: 1, tr: 1, br: 1, bl: 1 };
+  r = Math.max(0, Math.min(r, w / 2, hh / 2));
+  const tl = c.tl ? r : 0, tr = c.tr ? r : 0, br = c.br ? r : 0, bl = c.bl ? r : 0;
+  return `M${x + tl},${y}H${x + w - tr}` + (tr ? `A${tr},${tr} 0 0 1 ${x + w},${y + tr}` : '') +
+    `V${y + hh - br}` + (br ? `A${br},${br} 0 0 1 ${x + w - br},${y + hh}` : '') +
+    `H${x + bl}` + (bl ? `A${bl},${bl} 0 0 1 ${x},${y + hh - bl}` : '') +
+    `V${y + tl}` + (tl ? `A${tl},${tl} 0 0 1 ${x + tl},${y}` : '') + 'Z';
+}
+function pct(x, digits) {
+  if (x == null) return '–';
+  const v = x * 100;
+  const d = digits != null ? digits : (Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1);
+  return v.toFixed(d) + '%';
+}
+function money(x) {
+  if (x == null) return '–';
+  if (x === 0) return '$0';
+  if (x < 0.01) return '$' + x.toFixed(4);
+  if (x < 0.1) return '$' + x.toFixed(3);
+  return '$' + x.toFixed(2);
+}
+function dur(sec) {
+  if (sec == null) return '–';
+  if (sec >= 3600) return (sec / 3600).toFixed(2) + ' h';
+  if (sec >= 120) return Math.round(sec / 60) + ' min';
+  if (sec >= 10) return Math.round(sec) + ' s';
+  return sec.toFixed(1) + ' s';
+}
+const count = c => Math.round(c.mean * c.n);
+function hashUnit(str) { let x = 2166136261; for (const ch of str) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return (x % 10007) / 10007; }
+function lineKey(varName) { return h('span', { class: 'lk', style: `background:var(${varName})` }); }
+function icon(outcome) { const o = OUT[outcome] || OUT.failed; return h('span', { class: 'ico ' + outcome, 'aria-hidden': 'true' }, o.icon); }
+
+/* ---------- tooltip: one element, shown on hover and on keyboard focus ---------- */
+const tipEl = document.getElementById('tip');
+function showTip(src, title, rows, note) {
+  tipEl.replaceChildren();
+  if (title) tipEl.append(h('div', { class: 'tip-title' }, title));
+  for (const r of rows || []) {
+    tipEl.append(h('div', { class: 'tip-row' },
+      r.key ? h('span', { class: 'lk', style: `background:${r.key}` }) : null,
+      h('strong', null, r.value), h('span', null, r.label || '')));
+  }
+  if (note) tipEl.append(h('div', { class: 'tip-note' }, note));
+  tipEl.hidden = false;
+  let x, y;
+  if (src && src.clientX != null) { x = src.clientX; y = src.clientY; }
+  else { const b = src.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top; }
+  const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+  let left = x + 14, top = y - th - 12;
+  if (left + tw > innerWidth - 8) left = Math.max(8, x - tw - 14);
+  if (top < 8) top = y + 18;
+  tipEl.style.left = left + 'px';
+  tipEl.style.top = top + 'px';
+}
+function hideTip() { tipEl.hidden = true; }
+function bindTip(el, fn, opts) {
+  opts = opts || {};
+  el.setAttribute('tabindex', '0');
+  if (opts.label) el.setAttribute('aria-label', opts.label);
+  const lift = on => { if (opts.mark) opts.mark.classList.toggle('lift', on); };
+  el.addEventListener('pointermove', e => { const [t, r, n] = fn(e); showTip(e, t, r, n); lift(true); });
+  el.addEventListener('pointerleave', () => { hideTip(); lift(false); });
+  el.addEventListener('focus', () => { const [t, r, n] = fn(null); showTip(el, t, r, n); lift(true); });
+  el.addEventListener('blur', () => { hideTip(); lift(false); });
+  if (opts.click) {
+    el.addEventListener('click', opts.click);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opts.click(e); } });
+  }
+}
+
+/* ---------- chart cards with a table-view twin ---------- */
+const redraws = [];
+function makeTable(head, rows) {
+  return h('table', { class: 'tbl' },
+    h('thead', null, h('tr', null, head.map(c => h('th', { class: c.num ? 'num' : null }, c.label || c)))),
+    h('tbody', null, rows.map(r => h('tr', null, r.map((v, i) => h('td', { class: head[i].num ? 'num' : null }, v))))));
+}
+function legendEl(items) {
+  return h('div', { class: 'legend' }, items.map(it => h('span', null,
+    it.kind === 'line' ? lineKey(it.color) : it.icon ? icon(it.icon) : h('span', { class: 'sw', style: it.style || `background:var(${it.color})` }),
+    it.label)));
+}
+function card(hostId, cfg) {
+  const host = document.getElementById(hostId);
+  const plot = h('div', { class: 'plot' });
+  const tableBox = h('div', { class: 'table-box', hidden: true });
+  const btn = h('button', { class: 'ghost', type: 'button', 'aria-pressed': 'false' }, 'Table');
+  btn.addEventListener('click', () => {
+    const showTable = tableBox.hidden;
+    tableBox.hidden = !showTable;
+    plot.hidden = showTable;
+    btn.textContent = showTable ? 'Chart' : 'Table';
+    btn.setAttribute('aria-pressed', String(showTable));
+    if (showTable) { const t = cfg.table(); tableBox.replaceChildren(makeTable(t.head, t.rows)); }
+    else draw(true);
+  });
+  host.append(h('figure', { class: 'card' },
+    h('div', { class: 'card-head' }, h('div', null, h('h3', null, cfg.title), cfg.sub ? h('p', { class: 'sub' }, cfg.sub) : null), btn),
+    cfg.legend ? legendEl(cfg.legend) : null, plot, tableBox, cfg.foot ? h('figcaption', null, cfg.foot) : null));
+  let lastW = 0;
+  function draw(force) {
+    const w = Math.floor(plot.clientWidth);
+    if (!w || plot.hidden || (!force && w === lastW)) return;
+    lastW = w;
+    plot.replaceChildren();
+    cfg.draw(plot, w);
+  }
+  redraws.push(() => draw(true));
+  new ResizeObserver(() => requestAnimationFrame(() => draw(false))).observe(plot);
+  return { draw };
+}
+function axisY(svg, m, W, y, ticks, fmt) {
+  for (const v of ticks) {
+    s('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === ticks[0] ? css('--axis') : css('--grid'), 'stroke-width': 1 }, svg);
+    stext(svg, m.l - 8, y(v) + 4, fmt(v), { 'text-anchor': 'end', 'font-variant-numeric': 'tabular-nums' });
+  }
+}
+
+/* ---------- hero, KPIs, nav ---------- */
+const mp = R.metrics_pre, up = R.update, cs = R.cost_summary, lat = R.latency_pre;
+const outBase = Object.fromEntries(R.outcomes.filter(r => r.scope === 'base').map(r => [r.system, r]));
+document.getElementById('lede').textContent =
+  `On excerpts of the latest 10-K filings from NVIDIA, AMD, Intel and Broadcom, hybrid RAG answered ` +
+  `${count(mp.rag.base.correct)} of 40 questions correctly and MeMo ${count(mp.memo.base.correct)}. ` +
+  `MeMo contradicted the filings in ${outBase.memo.hallucinated} answers, RAG in ${outBase.rag.hallucinated}. ` +
+  `RAG learned a new filing in ${dur(cs.rag.update_elapsed_s)}; MeMo needed ${dur(cs.memo.update_elapsed_s)} of data synthesis and training.`;
+document.getElementById('meta').textContent =
+  `Answering model for both systems: Claude Sonnet 5.5 at the same effort. MeMo memory model: Qwen2.5-3B with a QLoRA adapter trained on ` +
+  `${R.training[0].examples.toLocaleString('en-US')} synthesized QA pairs. Judge: Sonnet 5.5 through DeepEval (version ${R.judge_version}), blind to the system. ` +
+  `Generated ${R.generated} from the saved runs; every number here is recomputed by eval/report.py.`;
+
+function kpi(label, rows) {
+  return h('div', { class: 'kpi' }, h('div', { class: 'label' }, label),
+    rows.map(([sy, val, small]) => h('div', { class: 'row' + (small ? ' small' : '') },
+      h('span', { class: 'who' }, lineKey(SYS[sy].color), SYS[sy].short), h('span', { class: 'val' }, val))));
+}
+document.getElementById('kpis').append(
+  kpi('Correct on the 40 base questions', SYSTEMS.map(sy => [sy, `${count(mp[sy].base.correct)} of 40`, sy === 'closed_book'])),
+  kpi('Answers that contradict the filing', SYSTEMS.map(sy => [sy, `${outBase[sy].hallucinated} of 40`, sy === 'closed_book'])),
+  kpi('New-filing questions correct after the update', ['rag', 'memo'].map(sy => [sy, `${up[sy].fresh.correct_post} of ${up[sy].fresh.n}`])),
+  kpi('Time to add one 11-page filing', ['rag', 'memo'].map(sy => [sy, dur(cs[sy].update_elapsed_s)])),
+  kpi('Cost per 100 answers', SYSTEMS.map(sy => [sy, money(cs[sy].per_100_total), sy === 'closed_book'])),
+  kpi('Median time per answer', SYSTEMS.map(sy => [sy, dur(lat[sy].p50_s), sy === 'closed_book'])),
+);
+
+const navLinks = [...document.querySelectorAll('nav.tabs a')];
+const navObs = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) {
+    navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }
+}, { rootMargin: '-40% 0px -55% 0px' });
+navLinks.forEach(a => { const sec = document.querySelector(a.getAttribute('href')); if (sec) navObs.observe(sec); });
+
+/* ---------- theme (set before the first draw) ---------- */
+const root = document.documentElement;
+const themeBtn = document.getElementById('theme');
+const THEMES = ['auto', 'light', 'dark'];
+let theme = 'auto';
+try { theme = localStorage.getItem('memo-rag-theme') || 'auto'; } catch (e) { theme = 'auto'; }
+if (!THEMES.includes(theme)) theme = 'auto';
+function applyTheme() {
+  if (theme === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', theme);
+  themeBtn.textContent = 'Theme: ' + theme;
+}
+applyTheme();
+themeBtn.addEventListener('click', () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  try { localStorage.setItem('memo-rag-theme', theme); } catch (e) { /* private mode: not remembered */ }
+  applyTheme();
+  redraws.forEach(f => f());
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => redraws.forEach(f => f()));
+
+/* ---------- chart 1: accuracy by question set ---------- */
+const ACC_GROUPS = [
+  { key: 'single_hop', run: 'pre', label: ['Single-hop', '20 questions'] },
+  { key: 'multi_hop', run: 'pre', label: ['Multi-hop', '20 questions'] },
+  { key: 'base', run: 'pre', label: ['All base', '40 questions'] },
+  { key: 'fresh', run: 'post', label: ['Fresh 10-Q', 'after the update, 10'] },
+];
+const metricsFor = g => (g.run === 'pre' ? R.metrics_pre : R.metrics_post);
+const systemsFor = g => SYSTEMS.filter(sy => metricsFor(g)[sy] && metricsFor(g)[sy][g.key]);
+function drawAccuracy(el, W) {
+  const H = 330, m = { l: 44, r: 6, t: 26, b: 50 };
+  const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Share of questions judged correct, by system and question set' }, el);
+  const ih = H - m.t - m.b, iw = W - m.l - m.r;
+  const y = v => m.t + ih * (1 - v);
+  axisY(svg, m, W, y, [0, 0.25, 0.5, 0.75, 1], v => pct(v));
+  const band = iw / ACC_GROUPS.length;
+  ACC_GROUPS.forEach((g, gi) => {
+    const systems = systemsFor(g);
+    const bw = Math.min(24, band / (systems.length * 2.1));
+    const gap = Math.max(6, bw * 0.55);
+    const total = systems.length * bw + (systems.length - 1) * gap;
+    const x0 = m.l + band * gi + (band - total) / 2;
+    const roomy = band / systems.length >= 40;
+    systems.forEach((sy, si) => {
+      const c = metricsFor(g)[sy][g.key].correct;
+      const x = x0 + si * (bw + gap), cx = x + bw / 2;
+      const hh = ih * c.mean;
+      const bar = hh > 0.5 ? s('path', { d: rpath(x, y(c.mean), bw, hh, 4, { tl: 1, tr: 1 }), fill: css(SYS[sy].color) }, svg) : null;
+      s('line', { x1: cx, x2: cx, y1: y(c.lo), y2: y(c.hi), stroke: css('--ink-2'), 'stroke-width': 1.25 }, svg);
+      for (const v of [c.lo, c.hi]) s('line', { x1: cx - 4, x2: cx + 4, y1: y(v), y2: y(v), stroke: css('--ink-2'), 'stroke-width': 1.25 }, svg);
+      if (roomy) stext(svg, cx, y(Math.max(c.hi, c.mean)) - 6, pct(c.mean), { 'text-anchor': 'middle', fill: css('--ink'), 'font-size': 11.5 });
+      const hit = s('rect', { x: x - gap / 2, y: m.t, width: bw + gap, height: ih, fill: 'transparent', class: 'hit' }, svg);
+      bindTip(hit, () => [`${SYS[sy].name} · ${g.label[0]}`,
+        [{ key: css(SYS[sy].color), value: pct(c.mean), label: 'judged correct' }, { value: `${pct(c.lo)} – ${pct(c.hi)}`, label: '95% interval' }],
+        `${count(c)} of ${c.n} questions, ${g.run === 'pre' ? 'before' : 'after'} the update`],
+        { mark: bar, label: `${SYS[sy].name}, ${g.label.join(' ')}: ${pct(c.mean)} correct` });
+    });
+    (band >= 110 ? g.label : g.label.slice(0, 1)).forEach((ln, li) => stext(svg, m.l + band * gi + band / 2, H - m.b + 19 + li * 15, ln,
+      { 'text-anchor': 'middle', fill: css(li ? '--ink-2' : '--ink'), 'font-size': li ? 11.5 : 12.5 }));
+  });
+}
+card('c-accuracy', {
+  title: `RAG answered ${count(mp.rag.base.correct)} of 40 base questions correctly, MeMo ${count(mp.memo.base.correct)}`,
+  sub: 'Share judged correct (a score of 0.7 or more), with 95% bootstrap intervals over questions. Base questions before the update; fresh questions after each system absorbed the 10-Q.',
+  legend: SYSTEMS.map(sy => ({ color: SYS[sy].color, label: SYS[sy].name })),
+  foot: 'With 20 questions per category, gaps of a few points are noise. Closed-book Sonnet was not run after the update.',
+  draw: drawAccuracy,
+  table: () => ({
+    head: ['System', 'Question set', { label: 'Correct', num: 1 }, { label: '95% interval', num: 1 }, { label: 'Questions', num: 1 }],
+    rows: ACC_GROUPS.flatMap(g => systemsFor(g).map(sy => {
+      const c = metricsFor(g)[sy][g.key].correct;
+      return [SYS[sy].name, g.label.join(', '), pct(c.mean), `${pct(c.lo)} – ${pct(c.hi)}`, String(c.n)];
+    })),
+  }),
+});
+
+/* ---------- chart 2: how answers ended (click a segment to open those questions) ---------- */
+function outcomeIds(row, outcome) {
+  const run = row.scope === 'base' ? 'pre' : 'post';
+  const cats = row.scope === 'base' ? ['single_hop', 'multi_hop'] : ['fresh'];
+  const answers = A[run][row.system] || {};
+  return Q.filter(q => cats.includes(q.category) && answers[q.id] && answers[q.id].outcome === outcome).map(q => q.id);
+}
+function drawOutcomes(el, W) {
+  const rows = R.outcomes;
+  const labelH = 20, barH = 28, rowGap = 14, groupGap = 14;
+  let y = 2;
+  const pos = rows.map((r, i) => {
+    if (i > 0 && r.scope !== rows[i - 1].scope) y += groupGap;
+    const at = y; y += labelH + barH + rowGap; return at;
+  });
+  const H = y, iw = W - 2;
+  const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'How each answer ended, by system and question set' }, el);
+  rows.forEach((r, i) => {
+    const y0 = pos[i];
+    s('rect', { x: 0, y: y0 + 3, width: 4, height: 13, rx: 2, fill: css(SYS[r.system].color) }, svg);
+    const label = stext(svg, 10, y0 + 14, '', { fill: css('--ink'), 'font-size': 13 });
+    const t1 = s('tspan', { 'font-weight': 600 }, label); t1.textContent = SYS[r.system].name;
+    const t2 = s('tspan', { fill: css('--ink-2') }, label); t2.textContent = '  ·  ' + r.set;
+    const by = y0 + labelH;
+    let x = 0;
+    for (const k of ORDER) {
+      const n = r[k];
+      if (!n) continue;
+      const w = iw * n / r.n;
+      const seg = s('path', { d: rpath(x, by, Math.max(w - 2, 1.5), barH, 4), fill: css(OUT[k].color) }, svg);
+      const lab = pct(n / r.n);
+      if (w - 2 >= lab.length * 7.2 + 14) stext(svg, x + 8, by + barH / 2 + 4.5, lab, { fill: css(OUT[k].on), 'font-size': 12, 'font-weight': 600 });
+      const ids = outcomeIds(r, k);
+      const hit = s('rect', { x, y: by - 3, width: Math.max(w, 8), height: barH + 6, fill: 'transparent', class: 'hit' }, svg);
+      bindTip(hit, () => [`${SYS[r.system].name} · ${r.set}`,
+        [{ key: css(OUT[k].color), value: `${n} of ${r.n}`, label: OUT[k].name }],
+        ids.length ? `${ids.join(', ')}. Click to open them in the explorer.` : null],
+        { mark: seg, label: `${SYS[r.system].name}, ${r.set}: ${n} of ${r.n} ${OUT[k].name}. Press Enter to open in the explorer.`,
+          click: () => openFiltered({ run: r.scope === 'base' ? 'pre' : 'post', system: r.system, outcome: k, scope: r.scope }) });
+      x += w;
+    }
+  });
+}
+card('c-outcomes', {
+  title: `MeMo contradicted the filing in ${outBase.memo.hallucinated} of 40 base answers, RAG in ${outBase.rag.hallucinated}`,
+  sub: 'How each answer ended. RAG says when a figure is not in its five chunks; MeMo never abstained, and the 3B memory model never replied with a bare "I don\'t know". A contradiction counts even when the rest of the answer scores as correct.',
+  legend: ORDER.map(k => ({ icon: k, label: OUT[k].name })),
+  foot: 'Click a segment to list those questions in the explorer below.',
+  draw: drawOutcomes,
+  table: () => ({
+    head: ['System', 'Question set', ...ORDER.map(k => ({ label: OUT[k].short, num: 1 })), { label: 'n', num: 1 }],
+    rows: R.outcomes.map(r => [SYS[r.system].name, r.set, ...ORDER.map(k => String(r[k])), String(r.n)]),
+  }),
+});
+
+/* ---------- chart 3: before and after the update ---------- */
+function changeNote(u) {
+  const parts = [];
+  if (u.became_correct.length) parts.push('Became correct: ' + u.became_correct.join(', '));
+  if (u.no_longer_correct.length) parts.push('No longer correct: ' + u.no_longer_correct.join(', '));
+  return parts.join('. ') || 'No question changed.';
+}
+function drawSlopes(el, W) {
+  const two = W >= 640, gapX = 28;
+  const pw = Math.floor(two ? (W - gapX) / 2 : W);
+  const panels = [['fresh', '10 fresh questions on the 10-Q'], ['base', '40 base questions on the 10-Ks']];
+  panels.forEach(([scope, title], pi) => {
+    const box = h('div', { style: `display:inline-block;vertical-align:top;width:${pw}px;margin:${two && pi === 0 ? `0 ${gapX}px 0 0` : '0 0 12px 0'}` });
+    el.append(box);
+    const H = 260, m = { l: 44, r: 118, t: 34, b: 28 };
+    const svg = s('svg', { width: pw, height: H, viewBox: `0 0 ${pw} ${H}`, role: 'group', 'aria-label': title }, box);
+    stext(svg, 0, 14, title, { fill: css('--ink'), 'font-size': 13, 'font-weight': 600 });
+    const y = v => m.t + (H - m.t - m.b) * (1 - v);
+    axisY(svg, m, pw, y, [0, 0.25, 0.5, 0.75, 1], v => pct(v));
+    const x0 = m.l + 64, x1 = pw - m.r;
+    stext(svg, x0, H - 6, 'Before', { 'text-anchor': 'middle' });
+    stext(svg, x1, H - 6, 'After', { 'text-anchor': 'middle' });
+    const lefts = {};
+    for (const sy of ['rag', 'memo']) {
+      const u = up[sy][scope];
+      const a = u.correct_pre / u.n, b = u.correct_post / u.n;
+      s('line', { x1: x0, x2: x1, y1: y(a), y2: y(b), stroke: css(SYS[sy].color), 'stroke-width': 2, 'stroke-linecap': 'round' }, svg);
+      for (const [xx, v, when, n] of [[x0, a, 'before', u.correct_pre], [x1, b, 'after', u.correct_post]]) {
+        const dotEl = s('circle', { cx: xx, cy: y(v), r: 5, fill: css(SYS[sy].color), stroke: css('--surface'), 'stroke-width': 2 }, svg);
+        const hit = s('circle', { cx: xx, cy: y(v), r: 14, fill: 'transparent', class: 'hit' }, svg);
+        bindTip(hit, () => [`${SYS[sy].name} · ${title}`,
+          [{ key: css(SYS[sy].color), value: `${n} of ${u.n}`, label: `correct ${when} the update` },
+           { value: `${u[`hallucinated_${when === 'before' ? 'pre' : 'post'}`]}`, label: 'contradict the filing' }],
+          when === 'after' ? changeNote(u) : null], { mark: dotEl, label: `${SYS[sy].name}, ${title}, ${when} the update: ${n} of ${u.n} correct` });
+      }
+      stext(svg, x1 + 12, y(b) + 4, `${SYS[sy].short} ${pct(b)}`, { fill: css('--ink'), 'font-size': 12.5 });
+      const k = a.toFixed(3);
+      (lefts[k] = lefts[k] || []).push(pct(a));
+    }
+    for (const [k, labs] of Object.entries(lefts)) {
+      const v = Number(k);
+      stext(svg, x0 - 12, y(v) + (v === 0 ? -9 : 4), labs.length > 1 ? `${labs[0]} (both)` : labs[0], { 'text-anchor': 'end', fill: css('--ink'), 'font-size': 12.5 });
+    }
+  });
+}
+card('c-slopes', {
+  title: `After the update RAG answered ${up.rag.fresh.correct_post} of 10 new-filing questions, MeMo ${up.memo.fresh.correct_post}`,
+  sub: `Share judged correct before and after. Before the update RAG abstained on ${up.rag.fresh.abstained_pre} of 10 fresh questions, and MeMo contradicted the filing on ${up.memo.fresh.hallucinated_pre}.`,
+  legend: ['rag', 'memo'].map(sy => ({ kind: 'line', color: SYS[sy].color, label: SYS[sy].name })),
+  foot: `RAG's top 5 changed on ${up.rag.base_top5_changed} of 40 base questions after the update (${up.rag.base_with_new_chunk.length} gained a 10-Q chunk). Without sampling control an unchanged system also moves a question or two between runs.`,
+  draw: drawSlopes,
+  table: () => ({
+    head: ['System', 'Questions', { label: 'Correct before', num: 1 }, { label: 'Correct after', num: 1 }, { label: 'Contradicts before', num: 1 }, { label: 'Contradicts after', num: 1 }, 'Changed'],
+    rows: ['rag', 'memo'].flatMap(sy => ['fresh', 'base'].map(sc => {
+      const u = up[sy][sc];
+      return [SYS[sy].name, `${sc} (${u.n})`, String(u.correct_pre), String(u.correct_post), String(u.hallucinated_pre), String(u.hallucinated_post), changeNote(u)];
+    })),
+  }),
+});
+
+/* ---------- chart 4: time to absorb the filing ---------- */
+function drawAgility(el, W) {
+  const rows = ['rag', 'memo'];
+  const rowH = 56, m = { t: 2, b: 34 };
+  const H = m.t + rows.length * rowH + m.b;
+  const maxMin = Math.max(...rows.map(sy => cs[sy].update_elapsed_s)) / 60;
+  const labelRoom = Math.min(230, W * 0.42);
+  const iw = W - labelRoom;
+  const x = v => iw * v / maxMin;
+  const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Wall time to absorb one new filing' }, el);
+  const step = [1, 2, 5, 10, 20, 30, 60].find(st => x(st) >= 46) || 60;
+  const lastTick = Math.floor(maxMin / step) * step;
+  for (let t = 0; t <= maxMin + 1e-9; t += step) {
+    s('line', { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b + 4, stroke: css(t === 0 ? '--axis' : '--grid'), 'stroke-width': 1 }, svg);
+    stext(svg, x(t), H - m.b + 18, t === lastTick ? `${t} min` : String(t), { 'text-anchor': t === 0 ? 'start' : 'middle' });
+  }
+  rows.forEach((sy, i) => {
+    const y0 = m.t + i * rowH;
+    stext(svg, 0, y0 + 13, SYS[sy].name, { fill: css('--ink'), 'font-size': 13, 'font-weight': 600 });
+    const by = y0 + 20, bh = 22;
+    const stages = DATA.update_stages[sy];
+    const total = cs[sy].update_elapsed_s;
+    const tw = x(total / 60);
+    const g = s('g', null, svg);  // the marks; the hit area goes on top of them
+    if (tw < 40) s('path', { d: rpath(0, by, Math.max(tw, 3), bh, 4, { tr: 1, br: 1 }), fill: css(SYS[sy].color) }, g);
+    else {
+      let acc = 0, start = 0;
+      stages.forEach(([, sec], si) => {
+        acc += sec;
+        const a = x(start / 60), b = x(acc / 60);
+        const last = si === stages.length - 1;
+        if (b - a < 10 && !last) return;  // too thin to read: merged into the next segment
+        s('path', { d: rpath(a, by, Math.max(b - a - (last ? 0 : 2), 1), bh, last ? 4 : 0, { tr: 1, br: 1 }), fill: css(SYS[sy].color) }, g);
+        start = acc;
+      });
+    }
+    stext(svg, Math.max(tw, 3) + 10, by + 15.5, `${dur(total)}  ·  ${money(cs[sy].update_api)} API`, { fill: css('--ink'), 'font-size': 12.5 });
+    const hit = s('rect', { x: 0, y: by - 4, width: Math.max(tw, 24), height: bh + 8, fill: 'transparent', class: 'hit' }, svg);
+    bindTip(hit, () => [`${SYS[sy].name} · add one filing`,
+      stages.map(([name, sec]) => ({ key: css(SYS[sy].color), value: dur(sec), label: name })),
+      `Total ${dur(total)}; stages run one after another.`], { mark: g, label: `${SYS[sy].name}: ${dur(total)} to add the filing` });
+  });
+}
+card('c-agility', {
+  title: `Adding one 11-page filing took RAG ${dur(cs.rag.update_elapsed_s)} and MeMo ${dur(cs.memo.update_elapsed_s)}`,
+  sub: 'Wall time from the new PDF to a system that answers from it, on one RTX 3080 Ti laptop GPU. Both re-parse the PDF; MeMo then synthesizes QA pairs and continues training on them plus twice as many replayed old pairs. Hover a bar for its stages.',
+  draw: drawAgility,
+  table: () => ({
+    head: ['System', 'Stage', { label: 'Time', num: 1 }],
+    rows: ['rag', 'memo'].flatMap(sy => DATA.update_stages[sy].map(([n, sec]) => [SYS[sy].name, n, dur(sec)])
+      .concat([[SYS[sy].name, 'Total', dur(cs[sy].update_elapsed_s)]])),
+  }),
+});
+
+/* ---------- chart 5: cost ---------- */
+const RATE = R.pricing.cloud_gpu_usd_per_hour, KWH = R.pricing.electricity_usd_per_kwh;
+document.getElementById('cost-intro').textContent =
+  `API spend plus local GPU time priced at a $${RATE.toFixed(2)}/h cloud-GPU rate; electricity at $${KWH.toFixed(2)}/kWh is in the tooltips where power was sampled. ` +
+  `The judge and the eval-set drafting are charged to neither system. Whole project, every run included: ${money(R.spend.total)} of API calls.`;
+function drawCost(el, W) {
+  const panels = [['Build once', 'build'], ['Add one new filing', 'update'], ['Answer 100 questions', 'per_100']];
+  const three = W >= 760, gap = 26;
+  const pw = Math.floor(three ? (W - 2 * gap) / 3 : W);
+  panels.forEach(([title, key], pi) => {
+    const systems = key === 'per_100' ? SYSTEMS : ['rag', 'memo'];
+    const rowH = 40, top = 28;
+    const H = top + (three ? 3 : systems.length) * rowH;
+    const box = h('div', { style: `display:inline-block;vertical-align:top;width:${pw}px;margin:${three && pi < 2 ? `0 ${gap}px 0 0` : '0 0 10px 0'}` });
+    el.append(box);
+    const svg = s('svg', { width: pw, height: H, viewBox: `0 0 ${pw} ${H}`, role: 'group', 'aria-label': title }, box);
+    stext(svg, 0, 15, title, { fill: css('--ink'), 'font-size': 13, 'font-weight': 600 });
+    const totals = systems.map(sy => cs[sy][key + '_total']);
+    const max = Math.max(...totals);
+    const lw = 82, vw = 62, iw = pw - lw - vw;
+    systems.forEach((sy, j) => {
+      const y0 = top + j * rowH + 8, bh = 20;
+      stext(svg, 0, y0 + 14.5, SYS[sy].short, { fill: css('--ink'), 'font-size': 12.5 });
+      const api = cs[sy][key + '_api'] || 0, gpu = cs[sy][key + '_gpu_cloud'] || 0, tot = api + gpu;
+      const wa = iw * api / max, wg = iw * gpu / max;
+      const g = s('g', null, svg);
+      const hasG = wg >= 1;
+      if (wa > 0) g.appendChild(s('path', { d: rpath(lw, y0, Math.max(wa - (hasG ? 2 : 0), 1.5), bh, hasG ? 0 : 4, { tr: 1, br: 1 }), fill: css(SYS[sy].color) }));
+      if (hasG) g.appendChild(s('path', { d: rpath(lw + wa, y0, Math.max(wg, 1.5), bh, 4, { tr: 1, br: 1 }), fill: css(SYS[sy].color), 'fill-opacity': 0.42 }));
+      svg.appendChild(g);
+      stext(svg, lw + wa + wg + 8, y0 + 14.5, money(tot), { fill: css('--ink'), 'font-size': 12.5 });
+      const energy = cs[sy][key + '_energy_usd'];
+      const hit = s('rect', { x: 0, y: y0 - 6, width: pw, height: bh + 12, fill: 'transparent', class: 'hit' }, svg);
+      const tipRows = [{ key: css(SYS[sy].color), value: money(api), label: 'API calls' }];
+      if (gpu) tipRows.push({ key: css(SYS[sy].color), value: money(gpu), label: `GPU, ${(gpu / RATE).toFixed(2)} h at $${RATE.toFixed(2)}/h` });
+      tipRows.push({ value: money(tot), label: 'total' });
+      bindTip(hit, () => [`${SYS[sy].name} · ${title}`, tipRows, energy != null ? `Priced as electricity instead: ${money(energy)} of GPU energy at $${KWH.toFixed(2)}/kWh.` : null],
+        { mark: g, label: `${SYS[sy].name}, ${title}: ${money(tot)}` });
+    });
+  });
+}
+card('c-cost', {
+  title: `MeMo cost ${Math.round(cs.memo.build_total / cs.rag.build_total)}× as much to build and ${(cs.memo.per_100_total / cs.rag.per_100_total).toFixed(1)}× as much per answer`,
+  sub: 'Solid: API calls. Light: local GPU time at the cloud rate. Each panel has its own scale.',
+  legend: [{ style: 'background:var(--ink-2)', label: 'API calls' }, { style: 'background:var(--ink-2);opacity:.42', label: 'GPU time (cloud rate)' }],
+  draw: drawCost,
+  table: () => ({
+    head: ['Phase', 'System', { label: 'API', num: 1 }, { label: 'GPU (cloud rate)', num: 1 }, { label: 'GPU (electricity)', num: 1 }, { label: 'Total', num: 1 }],
+    rows: [['Build once', 'build'], ['Add one filing', 'update'], ['Answer 100 questions', 'per_100']].flatMap(([n, k]) =>
+      (k === 'per_100' ? SYSTEMS : ['rag', 'memo']).map(sy => [n, SYS[sy].name, money(cs[sy][k + '_api']), money(cs[sy][k + '_gpu_cloud']), money(cs[sy][k + '_energy_usd']), money(cs[sy][k + '_total'])])),
+  }),
+});
+
+/* ---------- chart 6: latency per question (log scale; click a dot to open it) ---------- */
+function drawLatency(el, W) {
+  const rowH = 74, m = { l: 4, r: 14, t: 4, b: 36 };
+  const H = m.t + SYSTEMS.length * rowH + m.b;
+  const lo = 0.8, hi = 120;
+  const lx = v => m.l + (W - m.l - m.r) * (Math.log(Math.max(lo, v)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo));
+  const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Seconds per answer for each question, log scale' }, el);
+  for (const t of [1, 2, 5, 10, 20, 50, 100]) {
+    s('line', { x1: lx(t), x2: lx(t), y1: m.t + 22, y2: H - m.b + 4, stroke: css('--grid'), 'stroke-width': 1 }, svg);
+    stext(svg, lx(t), H - m.b + 18, `${t} s`, { 'text-anchor': 'middle' });
+  }
+  stext(svg, W - m.r, H - 2, 'seconds per answer, log scale', { 'text-anchor': 'end', 'font-size': 11.5 });
+  SYSTEMS.forEach((sy, i) => {
+    const y0 = m.t + i * rowH, cy = y0 + 46;
+    const L = lat[sy];
+    const label = stext(svg, 0, y0 + 14, '', { fill: css('--ink'), 'font-size': 13 });
+    const t1 = s('tspan', { 'font-weight': 600 }, label); t1.textContent = SYS[sy].name;
+    const t2 = s('tspan', { fill: css('--ink-2') }, label); t2.textContent = `  ·  median ${dur(L.p50_s)}, p95 ${dur(L.p95_s)}`;
+    const pts = Q.filter(q => A.pre[sy] && A.pre[sy][q.id] && A.pre[sy][q.id].latency_s != null)
+      .map(q => ({ q, a: A.pre[sy][q.id], x: lx(A.pre[sy][q.id].latency_s), y: cy + (hashUnit(q.id + sy) - 0.5) * 24 }));
+    const dots = pts.map(p => s('circle', { cx: p.x, cy: p.y, r: 4.5, fill: css(SYS[sy].color), stroke: css('--surface'), 'stroke-width': 1.5 }, svg));
+    s('line', { x1: lx(L.p50_s), x2: lx(L.p50_s), y1: cy - 19, y2: cy + 19, stroke: css('--ink'), 'stroke-width': 2, 'stroke-linecap': 'round' }, svg);
+    let near = null;
+    const hit = s('rect', { x: m.l, y: cy - 22, width: W - m.l - m.r, height: 44, fill: 'transparent', class: 'hit' }, svg);
+    const pick = e => {
+      if (!e) return null;
+      const b = svg.getBoundingClientRect();
+      const px = e.clientX - b.left, py = e.clientY - b.top;
+      let best = null, bd = Infinity;
+      pts.forEach((p, k) => { const d = (p.x - px) ** 2 + ((p.y - py) * 0.5) ** 2; if (d < bd) { bd = d; best = k; } });
+      return best;
+    };
+    bindTip(hit, e => {
+      const k = pick(e);
+      dots.forEach((d, j) => d.setAttribute('r', j === k ? 7 : 4.5));
+      near = k;
+      if (k == null) return [SYS[sy].name, [{ key: css(SYS[sy].color), value: dur(L.p50_s), label: 'median' }, { value: dur(L.p95_s), label: 'p95' }], `${pts.length} questions, before the update. Hover a dot for one question; the table view lists all.`];
+      const p = pts[k];
+      return [`${SYS[sy].name} · ${p.q.id}`, [{ key: css(SYS[sy].color), value: dur(p.a.latency_s), label: 'end to end' }, { value: OUT[p.a.outcome].name, label: '' }], p.q.question + ' (click to open)'];
+    }, { label: `${SYS[sy].name}: median ${dur(L.p50_s)}, p95 ${dur(L.p95_s)}`, click: () => { if (near != null) openQuestion(pts[near].q.id, 'pre'); } });
+    hit.addEventListener('pointerleave', () => { dots.forEach(d => d.setAttribute('r', 4.5)); near = null; });
+  });
+}
+card('c-latency', {
+  title: `MeMo took ${dur(lat.memo.p50_s)} per answer (median), RAG ${dur(lat.rag.p50_s)}`,
+  sub: `Each dot is one question before the update; the dark tick is the median. MeMo's time is a Sonnet Executive conversation (median ${dur(lat.memo.executive_p50_s)}) plus memory-model generation (${dur(lat.memo.memory_p50_s)}). Cold start is excluded: RAG ${dur(lat.rag.cold_start_s)}, MeMo ${dur(lat.memo.cold_start_s)}.`,
+  legend: SYSTEMS.map(sy => ({ color: SYS[sy].color, label: SYS[sy].name })),
+  foot: 'p95 over 50 questions is the third-highest value, so it is coarse. Click a dot to open that question.',
+  draw: drawLatency,
+  table: () => ({
+    head: ['Question', ...SYSTEMS.map(sy => ({ label: SYS[sy].name, num: 1 }))],
+    rows: Q.map(q => [q.id, ...SYSTEMS.map(sy => { const a = A.pre[sy] && A.pre[sy][q.id]; return a ? dur(a.latency_s) : '–'; })]),
+  }),
+});
+
+/* ---------- inside MeMo: protocol stats and the probe curve ---------- */
+const P = R.memo_protocol;
+function stat(label, value, note) {
+  return h('div', { class: 'kpi' }, h('div', { class: 'label' }, label), h('div', { class: 'val', style: 'font-size:24px;font-weight:600' }, value), note ? h('div', { class: 'who', style: 'margin-top:4px' }, note) : null);
+}
+const probesBase = R.probes.filter(r => r.probe_set === 'base');
+const e6 = probesBase.find(r => r.order === 6) || {};
+const probeUpd = Object.fromEntries(R.probes.filter(r => r.probe_set === 'update').map(r => [r.order, r]));
+document.getElementById('memo-kpis').append(
+  stat('Turns to identify the company and period', String(Object.keys(P.entity_turns).join(', ')), `on all ${P.n} questions: each names them`),
+  stat('Answer-seeking turns per question', P.answer_turns_mean.toFixed(1), 'mean; the budget is 8'),
+  stat('Memory sub-questions per question', P.memory_questions_mean.toFixed(1), `${P.memory_questions_total} in total`),
+  stat('Bare "I don\'t know" memory replies', `${P.memory_idk} of ${P.memory_questions_total}`, 'so dead-end rules never fired'),
+  stat('Unstated figures recalled on reworded probes', pct(e6.paraphrase_unstated_recall, 0), `${pct(e6.trained_unstated_recall, 0)} on the trained wording`),
+);
+function drawProbe(el, W) {
+  const curve = probesBase.filter(r => r.order <= 6).sort((a, b) => a.order - b.order);
+  const after = probesBase.find(r => r.order === 7);
+  const slots = curve.map(r => ({ r, label: r.order === 0 ? 'base model' : `epoch ${r.order}` }));
+  if (after) slots.push({ r: after, label: 'after update', separate: true });
+  const H = 300, m = { l: 44, r: 54, t: 16, b: 42 };
+  const iw = W - m.l - m.r;
+  const x = i => m.l + iw * (slots.length === 1 ? 0.5 : i / (slots.length - 1));
+  const y = v => m.t + (H - m.t - m.b) * (1 - v / 0.8);
+  const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Memory model recall of unstated figures by training epoch' }, el);
+  axisY(svg, m, W, y, [0, 0.2, 0.4, 0.6, 0.8], v => pct(v));
+  const narrow = iw / slots.length < 70;
+  slots.forEach((sl, i) => stext(svg, x(i), H - m.b + 18, narrow ? sl.label.replace('epoch ', 'e').replace('base model', 'base').replace('after update', '+10-Q') : sl.label, { 'text-anchor': 'middle', fill: css('--ink'), 'font-size': 12 }));
+  const series = [['trained_unstated_recall', '--ink-3', 'Trained wording'], ['paraphrase_unstated_recall', '--memo', 'Reworded questions']];
+  for (const [key, color] of series) {
+    const pts = slots.map((sl, i) => ({ i, v: sl.r[key], sep: sl.separate })).filter(p => p.v != null);
+    const line = pts.filter(p => !p.sep);
+    s('path', { d: line.map((p, k) => `${k ? 'L' : 'M'}${x(p.i)},${y(p.v)}`).join(''), fill: 'none', stroke: css(color), 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    for (const p of pts) s('circle', { cx: x(p.i), cy: y(p.v), r: 4.5, fill: css(color), stroke: css('--surface'), 'stroke-width': 2 }, svg);
+    const last = line[line.length - 1];
+    if (last) stext(svg, x(last.i), y(last.v) - 10, pct(last.v, 0), { 'text-anchor': 'middle', fill: css('--ink'), 'font-size': 12 });
+    const sep = pts.find(p => p.sep);
+    if (sep) stext(svg, x(sep.i) + 10, y(sep.v) + 4, pct(sep.v, 0), { fill: css('--ink'), 'font-size': 12 });
+  }
+  const hair = s('line', { x1: 0, x2: 0, y1: m.t, y2: H - m.b, stroke: css('--ink-3'), 'stroke-width': 1, visibility: 'hidden' }, svg);
+  const hit = s('rect', { x: m.l - 10, y: m.t, width: iw + 20, height: H - m.t - m.b, fill: 'transparent', class: 'hit' }, svg);
+  let idx = slots.length - 2;
+  bindTip(hit, e => {
+    if (e) { const b = svg.getBoundingClientRect(); const px = e.clientX - b.left; idx = Math.max(0, Math.min(slots.length - 1, Math.round((px - m.l) / (iw / Math.max(1, slots.length - 1))))); }
+    hair.setAttribute('x1', x(idx)); hair.setAttribute('x2', x(idx)); hair.setAttribute('visibility', 'visible');
+    const r = slots[idx].r;
+    return [r.label, [
+      { key: css('--memo'), value: pct(r.paraphrase_unstated_recall, 1), label: 'reworded questions' },
+      { key: css('--ink-3'), value: pct(r.trained_unstated_recall, 1), label: 'trained wording' },
+      { value: r.paraphrase_token_f1 != null ? r.paraphrase_token_f1.toFixed(2) : '–', label: 'token F1, reworded' }],
+      `${r.n_unstated} of ${r.questions} probes have a figure the question does not state.`];
+  }, { label: 'Probe recall by epoch; use the table view for every value' });
+  hit.addEventListener('pointerleave', () => hair.setAttribute('visibility', 'hidden'));
+  hit.addEventListener('blur', () => hair.setAttribute('visibility', 'hidden'));
+}
+card('c-probe', {
+  title: `The memory model recalled ${pct(e6.paraphrase_unstated_recall, 0)} of unstated figures on reworded questions after 6 epochs`,
+  sub: 'Probe set of 200 held-out QA pairs reworded by Haiku. Only figures the question does not itself state count, so echoing the question scores nothing. Greedy decoding; epochs 1 and 2 were not probed.',
+  legend: [{ kind: 'line', color: '--memo', label: 'Reworded questions' }, { kind: 'line', color: '--ink-3', label: 'Trained wording' }],
+  foot: probeUpd[6] && probeUpd[7] ? `On 50 reworded probes from the 10-Q, recall rose from ${pct(probeUpd[6].paraphrase_unstated_recall, 0)} before the update to ${pct(probeUpd[7].paraphrase_unstated_recall, 0)} after it.` : null,
+  draw: drawProbe,
+  table: () => ({
+    head: ['Probe set', 'Adapter', { label: 'Reworded', num: 1 }, { label: 'Trained wording', num: 1 }, { label: 'Token F1', num: 1 }],
+    rows: R.probes.map(r => [`${r.probe_set} (${r.questions})`, r.label, pct(r.paraphrase_unstated_recall, 1), pct(r.trained_unstated_recall, 1), r.paraphrase_token_f1 != null ? r.paraphrase_token_f1.toFixed(2) : '–']),
+  }),
+});
+
+/* ---------- question explorer ---------- */
+const ex = { run: 'pre', cat: 'all', pair: 'all', q: '', sel: null, seg: null };
+const systemsIn = run => SYSTEMS.filter(sy => A[run] && A[run][sy]);
+const ans = (run, sy, id) => (A[run] && A[run][sy] ? A[run][sy][id] : undefined);
+const fcat = document.getElementById('fcat'), fpair = document.getElementById('fpair'), fq = document.getElementById('fq');
+function matches(q) {
+  const run = ex.run;
+  if (!systemsIn(run).some(sy => ans(run, sy, q.id))) return false;
+  if (ex.cat !== 'all' && q.category !== ex.cat) return false;
+  const r = ans(run, 'rag', q.id), mm = ans(run, 'memo', q.id);
+  const rc = !!(r && r.correct), mc = !!(mm && mm.correct);
+  if (ex.pair === 'rag_only' && !(rc && !mc)) return false;
+  if (ex.pair === 'memo_only' && !(mc && !rc)) return false;
+  if (ex.pair === 'both' && !(rc && mc)) return false;
+  if (ex.pair === 'neither' && (rc || mc)) return false;
+  if (ex.pair === 'memo_contra' && !(mm && mm.outcome === 'hallucinated')) return false;
+  if (ex.pair === 'changed' && !['rag', 'memo'].some(sy => { const a = ans('pre', sy, q.id), b = ans('post', sy, q.id); return a && b && !!a.correct !== !!b.correct; })) return false;
+  if (ex.seg) {
+    const a = ans(run, ex.seg.system, q.id);
+    const cats = ex.seg.scope === 'base' ? ['single_hop', 'multi_hop'] : ['fresh'];
+    if (!a || a.outcome !== ex.seg.outcome || !cats.includes(q.category)) return false;
+  }
+  if (ex.q) {
+    const hay = [q.id, q.question, q.gold_answer, ...systemsIn(run).map(sy => (ans(run, sy, q.id) || {}).answer || '')].join(' ').toLowerCase();
+    if (!hay.includes(ex.q.toLowerCase())) return false;
+  }
+  return true;
+}
+function syncHash() { if (ex.sel) history.replaceState(null, '', `#q=${encodeURIComponent(ex.sel)}&run=${ex.run}`); }
+function setRunButtons() { document.querySelectorAll('#runseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.run === ex.run))); }
+function renderChips() {
+  const bar = document.getElementById('chipbar');
+  bar.replaceChildren();
+  if (ex.seg) {
+    const scope = ex.seg.scope === 'base' ? 'base questions' : 'fresh questions';
+    const clear = h('button', { type: 'button', 'aria-label': 'Clear the chart filter' }, '×');
+    clear.addEventListener('click', () => { ex.seg = null; renderChips(); renderList(); });
+    bar.append(h('span', { class: 'filterchip' }, `From the chart: ${SYS[ex.seg.system].name} · ${OUT[ex.seg.outcome].name} · ${scope}`, clear));
+  }
+}
+function renderList() {
+  const list = Q.filter(matches);
+  const box = document.getElementById('qlist');
+  box.replaceChildren(h('div', { class: 'qcount' }, `${list.length} of ${Q.length} questions · ${ex.run === 'pre' ? 'before' : 'after'} the update`));
+  if (!list.length) { box.append(h('div', { class: 'empty' }, 'No questions match these filters.')); renderDetail(null); return; }
+  if (!list.some(q => q.id === ex.sel)) ex.sel = list[0].id;
+  for (const q of list) {
+    const b = h('button', { class: 'qitem', type: 'button', 'data-id': q.id, 'aria-current': q.id === ex.sel ? 'true' : 'false' },
+      h('div', { class: 'top' }, h('span', { class: 'qid' }, q.id), h('span', { class: 'tag' }, CAT[q.category])),
+      h('div', { class: 'qtext' }, q.question),
+      h('div', { class: 'marks' }, systemsIn(ex.run).map(sy => {
+        const a = ans(ex.run, sy, q.id);
+        if (!a) return null;
+        return h('span', { class: 'mark', title: `${SYS[sy].name}: ${OUT[a.outcome].name}` }, lineKey(SYS[sy].color), icon(a.outcome),
+          h('span', { class: 'vh' }, `${SYS[sy].name}: ${OUT[a.outcome].name}`), h('span', { 'aria-hidden': 'true' }, SYS[sy].short));
+      })));
+    b.addEventListener('click', () => {
+      ex.sel = q.id;
+      box.querySelectorAll('.qitem').forEach(x => x.setAttribute('aria-current', String(x.dataset.id === ex.sel)));
+      syncHash();
+      renderDetail(QBY[ex.sel]);
+      if (matchMedia('(max-width: 999px)').matches) document.getElementById('detail').scrollIntoView({ block: 'start' });
+    });
+    box.append(b);
+  }
+  renderDetail(QBY[ex.sel]);
+}
+function stageName(st) {
+  if (st.stage === 'grounding') return 'Grounding';
+  return `${st.stage === 'entity' ? 'Entity' : 'Answer'} · turn ${st.turn}`;
+}
+function ragDetails(a) {
+  const gold = a.retrieved.filter(r => r.gold).length;
+  const cites = [...new Set(a.citations || [])];
+  return h('details', null,
+    h('summary', null, `Retrieved chunks: top ${a.retrieved.length}, ${gold} near a gold-evidence page`),
+    h('table', { class: 'tbl ret' },
+      h('thead', null, h('tr', null, h('th', null, '#'), h('th', null, 'Document'), h('th', { class: 'num' }, 'Pages'), h('th', { class: 'num' }, 'Rerank'))),
+      h('tbody', null, a.retrieved.map((r, i) => h('tr', null,
+        h('td', null, String(i + 1)),
+        h('td', null, h('span', { class: 'src' }, r.doc_id), r.gold ? h('span', { class: 'pill' }, 'gold page ±1') : null, r.new ? h('span', { class: 'pill' }, 'new 10-Q') : null),
+        h('td', { class: 'num' }, r.pages.length > 1 ? `${r.pages[0]}-${r.pages[r.pages.length - 1]}` : String(r.pages[0] || '')),
+        h('td', { class: 'num' }, r.rerank != null ? r.rerank.toFixed(3) : '–'))))),
+    cites.length ? h('p', { class: 'src' }, 'Cited: ' + cites.join(', ')) : null,
+    (a.invalid_citations || []).length ? h('p', { class: 'note bad' }, 'Citations outside the pages shown: ' + a.invalid_citations.join(', ')) : null,
+    h('p', { class: 'src' }, `retrieve + rerank ${dur(a.retrieval_s)} · generate ${dur(a.generation_s)}. Chunk text is not published; documents and pages are.`));
+}
+function memoDetails(a) {
+  return h('details', null,
+    h('summary', null, `Executive and memory conversation: ${a.trace.length} steps, ${a.memory_questions} memory questions`),
+    h('ol', { class: 'steps' }, a.trace.map(st => h('li', null,
+      h('div', { class: 'step-head' }, h('span', { class: 'stage' }, stageName(st)), st.decision ? h('span', { class: 'dec' }, st.decision) : null),
+      st.note ? h('p', { class: 'exec' }, (st.stage === 'grounding' ? '' : 'Executive: ') + st.note) : null,
+      st.reasoning && st.reasoning !== st.note ? h('p', { class: 'exec' }, 'Next: ' + st.reasoning) : null,
+      (st.contradictions || []).map(c => h('p', { class: 'note bad' }, 'Noticed a conflict: ' + c)),
+      st.qa && st.qa.length ? h('ol', { class: 'qa' }, st.qa.map(([qq, aa]) => h('li', null,
+        h('div', null, h('span', { class: 'who' }, 'Asks'), qq),
+        h('div', null, h('span', { class: 'who' }, 'Memory'), aa)))) : null,
+      st.facts && st.facts.length ? h('details', null, h('summary', null, `Known facts after this step (${st.facts.length})`), h('ul', null, st.facts.map(f => h('li', null, f)))) : null))),
+    h('p', { class: 'src' }, `Executive ${dur(a.executive_s)} · memory model ${dur(a.memory_s)}`));
+}
+function answerCard(sy, q, run) {
+  const head = (...extra) => h('header', null, h('span', { class: 'keybar', style: `background:var(${SYS[sy].color})` }), h('h4', null, SYS[sy].name), ...extra);
+  const a = ans(run, sy, q.id);
+  if (!a) return h('article', { class: 'ans' }, head(), h('p', { class: 'note' }, 'Not run on this question in this run.'));
+  const other = ans(run === 'post' ? 'pre' : 'post', sy, q.id);
+  const stats = [];
+  if (a.correctness != null) stats.push(`score ${a.correctness.toFixed(2)}`);
+  if (a.fact_recall != null) stats.push(`fact recall ${pct(a.fact_recall)}`);
+  if (a.faithfulness != null) stats.push(`faithfulness ${pct(a.faithfulness)}`);
+  stats.push(dur(a.latency_s), money(a.cost_usd));
+  const kids = [head(h('span', { class: 'badge' }, icon(a.outcome), OUT[a.outcome].name)), h('div', { class: 'stats' }, stats.map(t => h('span', null, t)))];
+  if (other && !!other.correct !== !!a.correct) kids.push(h('p', { class: 'note' }, `${run === 'post' ? 'Before' : 'After'} the update: ${OUT[other.outcome].name.toLowerCase()}.`));
+  if (q.category === 'fresh' && run === 'pre' && sy !== 'closed_book') kids.push(h('p', { class: 'note' }, 'Asked before this system had seen the 10-Q: the control.'));
+  if (a.fallback_used) kids.push(h('p', { class: 'note' }, `Served by the fallback model ${a.served_model}.`));
+  kids.push(h('p', { class: 'text' }, a.answer));
+  if (a.facts && a.facts.length) {
+    const map = { correct: 'correct', incorrect: 'hallucinated', missing: 'abstained' };
+    kids.push(h('ul', { class: 'verdicts', 'aria-label': 'Judge verdict per required fact' }, a.facts.map((f, i) => h('li', null, icon(map[f.verdict] || 'abstained'),
+      h('span', null, h('strong', null, `Fact ${i + 1}: ${f.verdict}. `), f.reason || '')))));
+  }
+  for (const c of a.contradictions || []) kids.push(h('p', { class: 'note bad' }, 'Contradiction: ' + c));
+  if (a.hallucinated_v1 && !a.hallucinated) kids.push(h('p', { class: 'note' }, 'Flagged by the first hallucination metric (v1), which counted "not found in the excerpts" as a contradiction. Not a contradiction under v2.'));
+  if (a.correctness_reason) kids.push(h('details', null, h('summary', null, "Judge's reasoning"), h('p', null, a.correctness_reason)));
+  if (sy === 'rag' && a.retrieved) kids.push(ragDetails(a));
+  if (sy === 'memo' && a.trace && a.trace.length) kids.push(memoDetails(a));
+  return h('article', { class: 'ans' }, kids);
+}
+function renderDetail(q) {
+  const box = document.getElementById('detail');
+  if (!q) { box.replaceChildren(h('div', { class: 'qcard empty' }, 'Pick a question from the list.')); return; }
+  const run = ex.run;
+  const other = run === 'pre' ? 'post' : 'pre';
+  const flip = h('button', { class: 'ghost', type: 'button' }, run === 'pre' ? 'Show after the update' : 'Show before the update');
+  flip.addEventListener('click', () => { ex.run = other; setRunButtons(); syncHash(); renderList(); });
+  box.replaceChildren(
+    h('div', { class: 'qcard' },
+      h('div', { class: 'top' }, h('span', { class: 'src' }, q.id), h('span', { class: 'tag' }, CAT[q.category]), h('span', { class: 'tag' }, 'answer: ' + q.answer_type),
+        q.category === 'fresh' && q.requires_base_corpus ? h('span', { class: 'tag' }, 'needs the 10-K too') : null,
+        h('span', null, run === 'pre' ? 'Before the update' : 'After the update'), flip),
+      h('h3', null, q.question),
+      h('div', { class: 'gold' }, h('div', { class: 'k' }, 'Gold answer'), h('div', { class: 'v' }, q.gold_answer)),
+      h('details', { open: true }, h('summary', null, `Required facts and their evidence (${q.facts.length})`),
+        h('ol', { class: 'facts' }, q.facts.map(f => h('li', null, f.fact, h('blockquote', null, f.quote), h('div', { class: 'src' }, `${f.doc_id} · page ${f.page}`)))))),
+    h('div', { class: 'answers' }, systemsIn(run).map(sy => answerCard(sy, q, run))));
+}
+function openFiltered(seg) {
+  ex.seg = seg; ex.run = seg.run; ex.cat = 'all'; ex.pair = 'all'; ex.q = ''; ex.sel = null;
+  fcat.value = 'all'; fpair.value = 'all'; fq.value = '';
+  setRunButtons(); renderChips(); renderList(); syncHash();
+  document.getElementById('explorer').scrollIntoView({ block: 'start' });
+}
+function openQuestion(id, run) {
+  ex.seg = null; ex.run = run; ex.cat = 'all'; ex.pair = 'all'; ex.q = ''; ex.sel = id;
+  fcat.value = 'all'; fpair.value = 'all'; fq.value = '';
+  setRunButtons(); renderChips(); renderList(); syncHash();
+  document.getElementById('explorer').scrollIntoView({ block: 'start' });
+}
+document.querySelectorAll('#runseg button').forEach(b => b.addEventListener('click', () => { ex.run = b.dataset.run; setRunButtons(); syncHash(); renderList(); }));
+fcat.addEventListener('change', () => { ex.cat = fcat.value; renderList(); });
+fpair.addEventListener('change', () => { ex.pair = fpair.value; renderList(); });
+fq.addEventListener('input', () => { ex.q = fq.value.trim(); renderList(); });
+const hm = /[#&]q=([^&]+)(?:&run=(pre|post))?/.exec(location.hash);
+if (hm && QBY[decodeURIComponent(hm[1])]) {
+  ex.sel = decodeURIComponent(hm[1]);
+  ex.run = hm[2] || 'pre';
+  setRunButtons();
+  requestAnimationFrame(() => document.getElementById('explorer').scrollIntoView({ block: 'start' }));
+}
+renderList();
+
+/* ---------- method and footer ---------- */
+const hv = R.hallucination_versions || {}, sc = R.spotcheck;
+const hvText = Object.entries(hv).map(([sy, v]) => `${SYS[sy].short} ${v.v1} → ${v.v2}`).join(', ');
+document.getElementById('method-body').append(
+  h('ul', null,
+    h('li', null, 'Fairness: both systems answer with Claude Sonnet 5.5 at the same effort, output schema, no-outside-knowledge rule and abstention text. Tuning used 12 dev questions and a probe set only; the 50 eval questions were run once for the record.'),
+    h('li', null, `The judge's hallucination metric was corrected once, after the first eval judgments were reviewed: DeepEval counted "not found in the excerpts" as a contradiction. Version 2 adds one rule (saying a fact is unavailable is not a contradiction), applied to every system's saved answers with no system changed. Flags: ${hvText}.`),
+    sc ? h('li', null, `Spot check: ${sc.items} answers graded blind by hand agreed with the judge on correct ${sc.correct_agreement}/${sc.items}, contradiction ${sc.hallucinated_agreement}/${sc.items} and per-fact verdicts ${sc.facts_agreed}/${sc.facts_total}. Ten answers is a sanity check, not an error rate.`) : null,
+    h('li', null, 'Near-duplicates of eval and dev questions were removed from MeMo\'s training data, so MeMo has to compose answers from facts as RAG does. Blinding is imperfect: wording such as "not in the provided excerpts" can reveal the system.'),
+    h('li', null, 'Claude 5.5 models reject temperature settings, so an unchanged system moves a question or two between runs: per-question changes across the update are not individually meaningful.'),
+    h('li', null, `GPU time is priced at $${RATE.toFixed(2)}/h, a marketplace rate for this class of card (an on-demand A10G at a large cloud provider has historically cost closer to $1/h).`),
+    h('li', null, 'This is a consumer-GPU variant of MeMo (Qwen2.5-3B, QLoRA, about 15 thousand pairs), not a reproduction of the paper\'s 14B full fine-tune. The README lists all 11 deviations and the limitations.')),
+  h('p', null, 'Full write-up: ', h('a', { href: '../README.md' }, 'README'), ' · every table: ', h('a', { href: 'summary.md' }, 'results/summary.md'),
+    ' · paper: ', h('a', { href: 'https://arxiv.org/abs/2605.15156' }, 'arXiv:2605.15156'), ' · official MeMo code: ', h('a', { href: 'https://github.com/arunv3rma/MeMo' }, 'arunv3rma/MeMo'), '.'));
+document.getElementById('footer').textContent =
+  `Generated ${R.generated} by eval/report.py from the saved runs ${R.runs.eval_pre} and ${R.runs.eval_post}. Judge version ${R.judge_version}. ` +
+  'Self-contained: this page loads nothing from the network.';
+})();
+</script>
+</body>
+</html>

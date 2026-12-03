@@ -2,9 +2,11 @@
 
     uv run python eval/report.py
     uv run python eval/report.py --pre eval-pre-<time> --post eval-post-<time>   # other runs
+    uv run python eval/report.py --dashboard-only   # rebuild the dashboard from report_data.json
 
 Writes results/summary.md, results/charts/*.png, results/report_data.json (every number the
-report shows) and results/training_summaries.json (the training power and timing fields copied
+report shows), results/dashboard.html (a self-contained interactive page with every answer) and
+results/training_summaries.json (the training power and timing fields copied
 from the git-ignored models/ directory, so the report also rebuilds from a fresh clone). The runs
 behind each number are listed under ``report`` in configs/default.yaml; local compute rates come
 from configs/pricing.yaml.
@@ -19,6 +21,7 @@ from datetime import date
 
 from memo_rag_lab.config import load_config, load_pricing
 from memo_rag_lab.report import charts as C
+from memo_rag_lab.report import dashboard as DB
 from memo_rag_lab.report import data as D
 from memo_rag_lab.report.summary import render
 
@@ -51,9 +54,18 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pre", help="pre-update eval run (default: report.eval_pre)")
     ap.add_argument("--post", help="post-update eval run (default: report.eval_post)")
+    ap.add_argument(
+        "--dashboard-only",
+        action="store_true",
+        help="rebuild results/dashboard.html from the existing report_data.json",
+    )
     args = ap.parse_args()
 
     cfg = load_config()
+    if args.dashboard_only:
+        out = DB.write(cfg, cfg.paths.resolve("runs").parent)
+        print(f"dashboard {out.relative_to(out.parents[1])} ({out.stat().st_size / 1e6:.1f} MB)")
+        return
     pricing = load_pricing()
     runs = cfg.paths.resolve("runs")
     results = runs.parent
@@ -101,10 +113,12 @@ def main() -> None:
         json.dumps(R, indent=2, default=str), encoding="utf-8"
     )
     (results / "summary.md").write_text(render(R), encoding="utf-8")
+    dash = DB.write(cfg, results)
     for p in written:
         print(f"chart   {p.relative_to(results.parent)}")
     print(f"summary {(results / 'summary.md').relative_to(results.parent)}")
     print(f"data    {(results / 'report_data.json').relative_to(results.parent)}")
+    print(f"dashboard {dash.relative_to(results.parent)} ({dash.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":
