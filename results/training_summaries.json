@@ -1,0 +1,24 @@
+[
+  {
+    "run_id": "memo-lora-v1",
+    "examples": 14855,
+    "global_steps": 2787,
+    "train_loss": 0.6375810905815155,
+    "wall_s": 8792.0,
+    "tokens_per_s": 618.5,
+    "peak_reserved_mb": 7022.0,
+    "power_mean_w": 131.3299074609601,
+    "energy_kwh": 0.32073524962024336
+  },
+  {
+    "run_id": "memo-lora-v2",
+    "examples": 14855,
+    "global_steps": 5574,
+    "train_loss": 0.14820700113945295,
+    "wall_s": 8987.4,
+    "tokens_per_s": 605.0,
+    "peak_reserved_mb": 7308.0,
+    "power_mean_w": 129.8766685552408,
+    "energy_kwh": 0.3242377259438786
+  }
+]

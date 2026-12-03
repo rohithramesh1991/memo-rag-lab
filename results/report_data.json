@@ -1,0 +1,1563 @@
+{
+  "generated": "2026-12-03",
+  "judge_version": 2,
+  "runs": {
+    "eval_pre": "eval-pre-20261203-043040",
+    "eval_post": "eval-post-20261203-094702",
+    "parse": "parse-20261202-132042",
+    "eval_set": "evalset-20261202-134523",
+    "rag_ingest": "ingest-20261202-143437",
+    "memo_datagen": [
+      "memo-datagen-pilot-20261202-162935",
+      "memo-datagen-20261202-163715",
+      "memo-crossdoc-20261202-173230",
+      "memo-assemble-20261202-173539"
+    ],
+    "memo_train": [
+      "memo-train-20261202-180702",
+      "memo-train-20261202-213650"
+    ],
+    "memo_train_models": [
+      "memo-lora-v1",
+      "memo-lora-v2"
+    ],
+    "rag_update": "rag-update-20261203-052935",
+    "memo_update": "memo-update-20261203-053141",
+    "memo_update_model": "memo-lora-v2-update",
+    "probes": [
+      "memo-probe-20261202-205859",
+      "memo-probe-20261203-000926",
+      "memo-probe-20261203-002932",
+      "memo-probe-20261203-004804",
+      "memo-probe-20261203-062609",
+      "memo-probe-20261203-062820",
+      "memo-probe-20261203-063031"
+    ]
+  },
+  "pricing": {
+    "confirmed": true,
+    "gpu_board_power_w": 150.0,
+    "electricity_usd_per_kwh": 0.33,
+    "cloud_gpu_usd_per_hour": 0.35,
+    "cloud_gpu_reference": "RTX 3080 Ti / A10G-class cloud GPU at $0.35/h, user-provided rate, set 2026-12-03"
+  },
+  "metrics_pre": {
+    "rag": {
+      "base": {
+        "correctness": {
+          "mean": 0.8719999999999999,
+          "lo": 0.7777499999999999,
+          "hi": 0.954,
+          "n": 40
+        },
+        "correct": {
+          "mean": 0.825,
+          "lo": 0.7,
+          "hi": 0.925,
+          "n": 40
+        },
+        "fact_recall": {
+          "mean": 0.9125,
+          "lo": 0.8375,
+          "hi": 0.975,
+          "n": 40
+        },
+        "hallucinated": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 40
+        },
+        "abstained": {
+          "mean": 0.025,
+          "lo": 0.0,
+          "hi": 0.075,
+          "n": 40
+        },
+        "numeric_match": {
+          "mean": 0.9322916666666667,
+          "lo": 0.859375,
+          "hi": 0.9895833333333333,
+          "n": 32
+        },
+        "faithfulness": {
+          "mean": 0.9948717948717948,
+          "lo": 0.9846153846153846,
+          "hi": 1.0,
+          "n": 39
+        }
+      },
+      "single_hop": {
+        "correctness": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 20
+        },
+        "correct": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 20
+        },
+        "fact_recall": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 20
+        },
+        "hallucinated": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "numeric_match": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 17
+        },
+        "faithfulness": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 20
+        }
+      },
+      "multi_hop": {
+        "correctness": {
+          "mean": 0.744,
+          "lo": 0.5795000000000001,
+          "hi": 0.8939999999999999,
+          "n": 20
+        },
+        "correct": {
+          "mean": 0.65,
+          "lo": 0.45,
+          "hi": 0.85,
+          "n": 20
+        },
+        "fact_recall": {
+          "mean": 0.825,
+          "lo": 0.7,
+          "hi": 0.95,
+          "n": 20
+        },
+        "hallucinated": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "abstained": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.15,
+          "n": 20
+        },
+        "numeric_match": {
+          "mean": 0.8555555555555556,
+          "lo": 0.7222222222222221,
+          "hi": 0.9666666666666667,
+          "n": 15
+        },
+        "faithfulness": {
+          "mean": 0.9894736842105264,
+          "lo": 0.9684210526315788,
+          "hi": 1.0,
+          "n": 19
+        }
+      },
+      "fresh": {
+        "correctness": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "correct": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "fact_recall": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "hallucinated": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "abstained": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 10
+        },
+        "numeric_match": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 7
+        }
+      }
+    },
+    "memo": {
+      "base": {
+        "correctness": {
+          "mean": 0.495,
+          "lo": 0.35750000000000004,
+          "hi": 0.63,
+          "n": 40
+        },
+        "correct": {
+          "mean": 0.4,
+          "lo": 0.25,
+          "hi": 0.55,
+          "n": 40
+        },
+        "fact_recall": {
+          "mean": 0.5458333333333334,
+          "lo": 0.4083333333333333,
+          "hi": 0.6833333333333333,
+          "n": 40
+        },
+        "hallucinated": {
+          "mean": 0.575,
+          "lo": 0.425,
+          "hi": 0.725,
+          "n": 40
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 40
+        },
+        "numeric_match": {
+          "mean": 0.5286458333333333,
+          "lo": 0.3645833333333333,
+          "hi": 0.6953125,
+          "n": 32
+        }
+      },
+      "single_hop": {
+        "correctness": {
+          "mean": 0.35,
+          "lo": 0.175,
+          "hi": 0.55,
+          "n": 20
+        },
+        "correct": {
+          "mean": 0.3,
+          "lo": 0.1,
+          "hi": 0.5,
+          "n": 20
+        },
+        "fact_recall": {
+          "mean": 0.4,
+          "lo": 0.2,
+          "hi": 0.6,
+          "n": 20
+        },
+        "hallucinated": {
+          "mean": 0.65,
+          "lo": 0.45,
+          "hi": 0.85,
+          "n": 20
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "numeric_match": {
+          "mean": 0.4117647058823529,
+          "lo": 0.17647058823529413,
+          "hi": 0.6470588235294118,
+          "n": 17
+        }
+      },
+      "multi_hop": {
+        "correctness": {
+          "mean": 0.6399999999999999,
+          "lo": 0.4699999999999999,
+          "hi": 0.805,
+          "n": 20
+        },
+        "correct": {
+          "mean": 0.5,
+          "lo": 0.3,
+          "hi": 0.7,
+          "n": 20
+        },
+        "fact_recall": {
+          "mean": 0.6916666666666667,
+          "lo": 0.5416666666666666,
+          "hi": 0.8252083333333302,
+          "n": 20
+        },
+        "hallucinated": {
+          "mean": 0.5,
+          "lo": 0.3,
+          "hi": 0.7,
+          "n": 20
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "numeric_match": {
+          "mean": 0.6611111111111111,
+          "lo": 0.43888888888888883,
+          "hi": 0.8666666666666667,
+          "n": 15
+        }
+      },
+      "fresh": {
+        "correctness": {
+          "mean": 0.03,
+          "lo": 0.0,
+          "hi": 0.09,
+          "n": 10
+        },
+        "correct": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "fact_recall": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.15,
+          "n": 10
+        },
+        "hallucinated": {
+          "mean": 0.9,
+          "lo": 0.7,
+          "hi": 1.0,
+          "n": 10
+        },
+        "abstained": {
+          "mean": 0.1,
+          "lo": 0.0,
+          "hi": 0.3,
+          "n": 10
+        },
+        "numeric_match": {
+          "mean": 0.047619047619047616,
+          "lo": 0.0,
+          "hi": 0.14285714285714285,
+          "n": 7
+        }
+      }
+    },
+    "closed_book": {
+      "base": {
+        "correctness": {
+          "mean": 0.0475,
+          "lo": 0.0,
+          "hi": 0.12,
+          "n": 40
+        },
+        "correct": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.125,
+          "n": 40
+        },
+        "fact_recall": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.125,
+          "n": 40
+        },
+        "hallucinated": {
+          "mean": 0.025,
+          "lo": 0.0,
+          "hi": 0.075,
+          "n": 40
+        },
+        "abstained": {
+          "mean": 0.925,
+          "lo": 0.825,
+          "hi": 1.0,
+          "n": 40
+        },
+        "numeric_match": {
+          "mean": 0.03125,
+          "lo": 0.0,
+          "hi": 0.09375,
+          "n": 32
+        }
+      },
+      "single_hop": {
+        "correctness": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.15,
+          "n": 20
+        },
+        "correct": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.15,
+          "n": 20
+        },
+        "fact_recall": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.15,
+          "n": 20
+        },
+        "hallucinated": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.15,
+          "n": 20
+        },
+        "abstained": {
+          "mean": 0.9,
+          "lo": 0.75,
+          "hi": 1.0,
+          "n": 20
+        },
+        "numeric_match": {
+          "mean": 0.058823529411764705,
+          "lo": 0.0,
+          "hi": 0.17647058823529413,
+          "n": 17
+        }
+      },
+      "multi_hop": {
+        "correctness": {
+          "mean": 0.045,
+          "lo": 0.0,
+          "hi": 0.135,
+          "n": 20
+        },
+        "correct": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.15,
+          "n": 20
+        },
+        "fact_recall": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.15,
+          "n": 20
+        },
+        "hallucinated": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "abstained": {
+          "mean": 0.95,
+          "lo": 0.85,
+          "hi": 1.0,
+          "n": 20
+        },
+        "numeric_match": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 15
+        }
+      },
+      "fresh": {
+        "correctness": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "correct": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "fact_recall": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "hallucinated": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "abstained": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 10
+        },
+        "numeric_match": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 7
+        }
+      }
+    }
+  },
+  "metrics_post": {
+    "rag": {
+      "base": {
+        "correctness": {
+          "mean": 0.8732500000000002,
+          "lo": 0.7837500000000001,
+          "hi": 0.9524999999999999,
+          "n": 40
+        },
+        "correct": {
+          "mean": 0.825,
+          "lo": 0.7,
+          "hi": 0.925,
+          "n": 40
+        },
+        "fact_recall": {
+          "mean": 0.9,
+          "lo": 0.825,
+          "hi": 0.9625,
+          "n": 40
+        },
+        "hallucinated": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 40
+        },
+        "abstained": {
+          "mean": 0.025,
+          "lo": 0.0,
+          "hi": 0.075,
+          "n": 40
+        },
+        "numeric_match": {
+          "mean": 0.9114583333333334,
+          "lo": 0.828125,
+          "hi": 0.9791666666666666,
+          "n": 32
+        },
+        "faithfulness": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 39
+        }
+      },
+      "single_hop": {
+        "correctness": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 20
+        },
+        "correct": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 20
+        },
+        "fact_recall": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 20
+        },
+        "hallucinated": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "numeric_match": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 17
+        },
+        "faithfulness": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 20
+        }
+      },
+      "multi_hop": {
+        "correctness": {
+          "mean": 0.7465,
+          "lo": 0.5869875000000001,
+          "hi": 0.8875124999999998,
+          "n": 20
+        },
+        "correct": {
+          "mean": 0.65,
+          "lo": 0.45,
+          "hi": 0.85,
+          "n": 20
+        },
+        "fact_recall": {
+          "mean": 0.8,
+          "lo": 0.675,
+          "hi": 0.925,
+          "n": 20
+        },
+        "hallucinated": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "abstained": {
+          "mean": 0.05,
+          "lo": 0.0,
+          "hi": 0.15,
+          "n": 20
+        },
+        "numeric_match": {
+          "mean": 0.8111111111111111,
+          "lo": 0.6666666666666666,
+          "hi": 0.9444444444444444,
+          "n": 15
+        },
+        "faithfulness": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 19
+        }
+      },
+      "fresh": {
+        "correctness": {
+          "mean": 0.9,
+          "lo": 0.7,
+          "hi": 1.0,
+          "n": 10
+        },
+        "correct": {
+          "mean": 0.9,
+          "lo": 0.7,
+          "hi": 1.0,
+          "n": 10
+        },
+        "fact_recall": {
+          "mean": 0.95,
+          "lo": 0.85,
+          "hi": 1.0,
+          "n": 10
+        },
+        "hallucinated": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "numeric_match": {
+          "mean": 0.9047619047619048,
+          "lo": 0.7142857142857142,
+          "hi": 1.0,
+          "n": 7
+        },
+        "faithfulness": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n": 10
+        }
+      }
+    },
+    "memo": {
+      "base": {
+        "correctness": {
+          "mean": 0.51575,
+          "lo": 0.374,
+          "hi": 0.65825,
+          "n": 40
+        },
+        "correct": {
+          "mean": 0.45,
+          "lo": 0.3,
+          "hi": 0.6,
+          "n": 40
+        },
+        "fact_recall": {
+          "mean": 0.4958333333333334,
+          "lo": 0.3583333333333333,
+          "hi": 0.6375,
+          "n": 40
+        },
+        "hallucinated": {
+          "mean": 0.55,
+          "lo": 0.4,
+          "hi": 0.7,
+          "n": 40
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 40
+        },
+        "numeric_match": {
+          "mean": 0.578125,
+          "lo": 0.421875,
+          "hi": 0.734375,
+          "n": 32
+        }
+      },
+      "single_hop": {
+        "correctness": {
+          "mean": 0.325,
+          "lo": 0.15,
+          "hi": 0.525,
+          "n": 20
+        },
+        "correct": {
+          "mean": 0.3,
+          "lo": 0.1,
+          "hi": 0.5,
+          "n": 20
+        },
+        "fact_recall": {
+          "mean": 0.25,
+          "lo": 0.1,
+          "hi": 0.45,
+          "n": 20
+        },
+        "hallucinated": {
+          "mean": 0.7,
+          "lo": 0.5,
+          "hi": 0.9,
+          "n": 20
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "numeric_match": {
+          "mean": 0.47058823529411764,
+          "lo": 0.23529411764705882,
+          "hi": 0.7058823529411765,
+          "n": 17
+        }
+      },
+      "multi_hop": {
+        "correctness": {
+          "mean": 0.7065,
+          "lo": 0.5315000000000001,
+          "hi": 0.8664999999999999,
+          "n": 20
+        },
+        "correct": {
+          "mean": 0.6,
+          "lo": 0.4,
+          "hi": 0.8,
+          "n": 20
+        },
+        "fact_recall": {
+          "mean": 0.7416666666666666,
+          "lo": 0.6,
+          "hi": 0.875,
+          "n": 20
+        },
+        "hallucinated": {
+          "mean": 0.4,
+          "lo": 0.2,
+          "hi": 0.6,
+          "n": 20
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 20
+        },
+        "numeric_match": {
+          "mean": 0.6999999999999998,
+          "lo": 0.5222222222222221,
+          "hi": 0.8666666666666667,
+          "n": 15
+        }
+      },
+      "fresh": {
+        "correctness": {
+          "mean": 0.48999999999999994,
+          "lo": 0.21999999999999997,
+          "hi": 0.76,
+          "n": 10
+        },
+        "correct": {
+          "mean": 0.4,
+          "lo": 0.1,
+          "hi": 0.7,
+          "n": 10
+        },
+        "fact_recall": {
+          "mean": 0.55,
+          "lo": 0.25,
+          "hi": 0.85,
+          "n": 10
+        },
+        "hallucinated": {
+          "mean": 0.5,
+          "lo": 0.2,
+          "hi": 0.8,
+          "n": 10
+        },
+        "abstained": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n": 10
+        },
+        "numeric_match": {
+          "mean": 0.619047619047619,
+          "lo": 0.2857142857142857,
+          "hi": 0.9047619047619049,
+          "n": 7
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "system": "rag",
+      "scope": "base",
+      "set": "40 base 10-K, before update",
+      "label": "Hybrid RAG\n40 base 10-K questions, before update",
+      "correct": 33,
+      "partial": 6,
+      "hallucinated": 0,
+      "abstained": 1,
+      "failed": 0,
+      "n": 40,
+      "correct_and_hallucinated": []
+    },
+    {
+      "system": "memo",
+      "scope": "base",
+      "set": "40 base 10-K, before update",
+      "label": "MeMo\n40 base 10-K questions, before update",
+      "correct": 16,
+      "partial": 1,
+      "hallucinated": 23,
+      "abstained": 0,
+      "failed": 0,
+      "n": 40,
+      "correct_and_hallucinated": []
+    },
+    {
+      "system": "closed_book",
+      "scope": "base",
+      "set": "40 base 10-K, before update",
+      "label": "Closed-book Sonnet\n40 base 10-K questions, before update",
+      "correct": 2,
+      "partial": 0,
+      "hallucinated": 1,
+      "abstained": 37,
+      "failed": 0,
+      "n": 40,
+      "correct_and_hallucinated": []
+    },
+    {
+      "system": "rag",
+      "scope": "fresh",
+      "set": "10 fresh 10-Q, after update",
+      "label": "Hybrid RAG\n10 fresh 10-Q questions, after update",
+      "correct": 9,
+      "partial": 1,
+      "hallucinated": 0,
+      "abstained": 0,
+      "failed": 0,
+      "n": 10,
+      "correct_and_hallucinated": []
+    },
+    {
+      "system": "memo",
+      "scope": "fresh",
+      "set": "10 fresh 10-Q, after update",
+      "label": "MeMo\n10 fresh 10-Q questions, after update",
+      "correct": 4,
+      "partial": 1,
+      "hallucinated": 5,
+      "abstained": 0,
+      "failed": 0,
+      "n": 10,
+      "correct_and_hallucinated": []
+    }
+  ],
+  "update": {
+    "rag": {
+      "fresh": {
+        "n": 10,
+        "correct_pre": 0,
+        "correct_post": 9,
+        "hallucinated_pre": 0,
+        "hallucinated_post": 0,
+        "abstained_pre": 10,
+        "abstained_post": 0,
+        "fact_recall_pre": 0.0,
+        "fact_recall_post": 0.95,
+        "became_correct": [
+          "fr-001",
+          "fr-002",
+          "fr-003",
+          "fr-004",
+          "fr-005",
+          "fr-006",
+          "fr-007",
+          "fr-009",
+          "fr-010"
+        ],
+        "no_longer_correct": []
+      },
+      "base": {
+        "n": 40,
+        "correct_pre": 33,
+        "correct_post": 33,
+        "hallucinated_pre": 0,
+        "hallucinated_post": 0,
+        "abstained_pre": 1,
+        "abstained_post": 1,
+        "fact_recall_pre": 0.9125,
+        "fact_recall_post": 0.9,
+        "became_correct": [
+          "mh-011"
+        ],
+        "no_longer_correct": [
+          "mh-001"
+        ]
+      },
+      "base_top5_changed": 8,
+      "base_with_new_chunk": [
+        "mh-001",
+        "mh-011",
+        "mh-020",
+        "sh-003",
+        "sh-005"
+      ]
+    },
+    "memo": {
+      "fresh": {
+        "n": 10,
+        "correct_pre": 0,
+        "correct_post": 4,
+        "hallucinated_pre": 9,
+        "hallucinated_post": 5,
+        "abstained_pre": 1,
+        "abstained_post": 0,
+        "fact_recall_pre": 0.05,
+        "fact_recall_post": 0.55,
+        "became_correct": [
+          "fr-001",
+          "fr-004",
+          "fr-006",
+          "fr-008"
+        ],
+        "no_longer_correct": []
+      },
+      "base": {
+        "n": 40,
+        "correct_pre": 16,
+        "correct_post": 18,
+        "hallucinated_pre": 23,
+        "hallucinated_post": 22,
+        "abstained_pre": 0,
+        "abstained_post": 0,
+        "fact_recall_pre": 0.5458333333333333,
+        "fact_recall_post": 0.4958333333333333,
+        "became_correct": [
+          "mh-005",
+          "mh-007",
+          "mh-009",
+          "sh-001"
+        ],
+        "no_longer_correct": [
+          "mh-010",
+          "sh-013"
+        ]
+      }
+    }
+  },
+  "costs": [
+    {
+      "phase": "build",
+      "system": "shared",
+      "item": "Parse the 8 excerpts (Docling, GPU)",
+      "api_usd": 0,
+      "gpu_s": 220.295,
+      "energy_kwh": null,
+      "elapsed_s": 220.30399990081787,
+      "note": "both systems start from the same parse",
+      "n": null,
+      "gpu_h": 0.06119305555555555,
+      "gpu_cloud_usd": 0.02141756944444444,
+      "energy_usd": null,
+      "total_cloud_usd": 0.02141756944444444
+    },
+    {
+      "phase": "shared",
+      "system": "shared",
+      "item": "Draft eval-question candidates (Sonnet)",
+      "api_usd": 2.44598,
+      "gpu_s": 0.0,
+      "energy_kwh": null,
+      "elapsed_s": 48.664000034332275,
+      "note": "benchmark cost, charged to neither system",
+      "n": null,
+      "gpu_h": 0.0,
+      "gpu_cloud_usd": 0.0,
+      "energy_usd": null,
+      "total_cloud_usd": 2.44598
+    },
+    {
+      "phase": "build",
+      "system": "rag",
+      "item": "Chunk, contextualize (Haiku), embed and index",
+      "api_usd": 0.285817505,
+      "gpu_s": 25.006,
+      "energy_kwh": null,
+      "elapsed_s": 109.60300000000001,
+      "note": "",
+      "n": null,
+      "gpu_h": 0.006946111111111111,
+      "gpu_cloud_usd": 0.002431138888888889,
+      "energy_usd": null,
+      "total_cloud_usd": 0.28824864388888893
+    },
+    {
+      "phase": "build",
+      "system": "memo",
+      "item": "Synthesize training QA pairs (steps 1-5, assembly)",
+      "api_usd": 5.526799955,
+      "gpu_s": 0.0,
+      "energy_kwh": null,
+      "elapsed_s": 2971.476000070572,
+      "note": "GPU time for the bge-m3 embedding passes is not separately timed (minutes)",
+      "n": null,
+      "gpu_h": 0.0,
+      "gpu_cloud_usd": 0.0,
+      "energy_usd": null,
+      "total_cloud_usd": 5.526799955
+    },
+    {
+      "phase": "build",
+      "system": "memo",
+      "item": "QLoRA training, 2 runs (6 epochs)",
+      "api_usd": 0.0,
+      "gpu_s": 17779.4,
+      "energy_kwh": 0.644972975564122,
+      "elapsed_s": 17779.4,
+      "note": "",
+      "n": null,
+      "gpu_h": 4.938722222222222,
+      "gpu_cloud_usd": 1.7285527777777776,
+      "energy_usd": 0.21284108193616028,
+      "total_cloud_usd": 1.7285527777777776
+    },
+    {
+      "phase": "update",
+      "system": "rag",
+      "item": "Parse, chunk, contextualize and index the 10-Q",
+      "api_usd": 0.00951,
+      "gpu_s": 27.003,
+      "energy_kwh": null,
+      "elapsed_s": 34.64,
+      "note": "",
+      "n": null,
+      "gpu_h": 0.007500833333333333,
+      "gpu_cloud_usd": 0.0026252916666666664,
+      "energy_usd": null,
+      "total_cloud_usd": 0.012135291666666666
+    },
+    {
+      "phase": "update",
+      "system": "memo",
+      "item": "Parse, synthesize pairs and continue training on the 10-Q",
+      "api_usd": 0.46242,
+      "gpu_s": 2953.2909999999997,
+      "energy_kwh": 0.10999463122840823,
+      "elapsed_s": 3246.7,
+      "note": "",
+      "n": null,
+      "gpu_h": 0.8203586111111111,
+      "gpu_cloud_usd": 0.28712551388888885,
+      "energy_usd": 0.03629822830537472,
+      "total_cloud_usd": 0.7495455138888889
+    },
+    {
+      "phase": "query-pre",
+      "system": "rag",
+      "item": "Answer 50 eval questions (pre-update)",
+      "api_usd": 0.565004,
+      "gpu_s": 32.527100000000004,
+      "energy_kwh": null,
+      "elapsed_s": 144.778,
+      "note": "",
+      "n": 50,
+      "gpu_h": 0.009035305555555557,
+      "gpu_cloud_usd": 0.003162356944444445,
+      "energy_usd": null,
+      "total_cloud_usd": 0.5681663569444444
+    },
+    {
+      "phase": "query-pre",
+      "system": "memo",
+      "item": "Answer 50 eval questions (pre-update)",
+      "api_usd": 2.370592,
+      "gpu_s": 696.91,
+      "energy_kwh": null,
+      "elapsed_s": 2033.023,
+      "note": "",
+      "n": 50,
+      "gpu_h": 0.1935861111111111,
+      "gpu_cloud_usd": 0.06775513888888889,
+      "energy_usd": null,
+      "total_cloud_usd": 2.4383471388888887
+    },
+    {
+      "phase": "query-pre",
+      "system": "closed_book",
+      "item": "Answer 50 eval questions (pre-update)",
+      "api_usd": 0.083842,
+      "gpu_s": 0.0,
+      "energy_kwh": null,
+      "elapsed_s": 80.773,
+      "note": "",
+      "n": 50,
+      "gpu_h": 0.0,
+      "gpu_cloud_usd": 0.0,
+      "energy_usd": null,
+      "total_cloud_usd": 0.083842
+    },
+    {
+      "phase": "judge",
+      "system": "judge",
+      "item": "Judge the pre-update answers",
+      "api_usd": 2.656436,
+      "gpu_s": 0.0,
+      "energy_kwh": null,
+      "elapsed_s": null,
+      "note": "never charged to a system",
+      "n": null,
+      "gpu_h": 0.0,
+      "gpu_cloud_usd": 0.0,
+      "energy_usd": null,
+      "total_cloud_usd": 2.656436
+    },
+    {
+      "phase": "query-post",
+      "system": "rag",
+      "item": "Answer 50 eval questions (post-update)",
+      "api_usd": 0.57971,
+      "gpu_s": 34.24370000000001,
+      "energy_kwh": null,
+      "elapsed_s": 138.389,
+      "note": "",
+      "n": 50,
+      "gpu_h": 0.009512138888888891,
+      "gpu_cloud_usd": 0.0033292486111111117,
+      "energy_usd": null,
+      "total_cloud_usd": 0.583039248611111
+    },
+    {
+      "phase": "query-post",
+      "system": "memo",
+      "item": "Answer 50 eval questions (post-update)",
+      "api_usd": 2.341792,
+      "gpu_s": 324.36,
+      "energy_kwh": null,
+      "elapsed_s": 1680.747,
+      "note": "",
+      "n": 50,
+      "gpu_h": 0.0901,
+      "gpu_cloud_usd": 0.031535,
+      "energy_usd": null,
+      "total_cloud_usd": 2.3733269999999997
+    },
+    {
+      "phase": "judge",
+      "system": "judge",
+      "item": "Judge the post-update answers",
+      "api_usd": 2.68615,
+      "gpu_s": 0.0,
+      "energy_kwh": null,
+      "elapsed_s": null,
+      "note": "never charged to a system",
+      "n": null,
+      "gpu_h": 0.0,
+      "gpu_cloud_usd": 0.0,
+      "energy_usd": null,
+      "total_cloud_usd": 2.68615
+    }
+  ],
+  "cost_summary": {
+    "rag": {
+      "build_api": 0.285817505,
+      "build_gpu_cloud": 0.02384870833333333,
+      "build_gpu_h": 0.06813916666666667,
+      "build_energy_usd": null,
+      "update_api": 0.00951,
+      "update_gpu_cloud": 0.0026252916666666664,
+      "update_energy_usd": null,
+      "update_elapsed_s": 34.64,
+      "per_100_api": 1.130008,
+      "per_100_gpu_cloud": 0.0063247138888888905,
+      "build_total": 0.30966621333333333,
+      "update_total": 0.012135291666666666,
+      "per_100_total": 1.1363327138888888
+    },
+    "memo": {
+      "build_api": 5.526799955,
+      "build_gpu_cloud": 1.7499703472222221,
+      "build_gpu_h": 4.999915277777778,
+      "build_energy_usd": 0.21284108193616028,
+      "update_api": 0.46242,
+      "update_gpu_cloud": 0.28712551388888885,
+      "update_energy_usd": 0.03629822830537472,
+      "update_elapsed_s": 3246.7,
+      "per_100_api": 4.741184,
+      "per_100_gpu_cloud": 0.13551027777777777,
+      "build_total": 7.276770302222222,
+      "update_total": 0.7495455138888889,
+      "per_100_total": 4.876694277777777
+    },
+    "closed_book": {
+      "per_100_api": 0.167684,
+      "per_100_gpu_cloud": 0.0,
+      "per_100_total": 0.167684
+    }
+  },
+  "spend": {
+    "groups": {
+      "Judge (eval runs, pilot and re-score)": 5.799718,
+      "Development and checks (pilots, dev and mechanics runs, smoke tests)": 3.3474982750000004,
+      "Scored eval runs (answers)": 5.9409633,
+      "Eval set drafting": 2.44598,
+      "RAG build (contexts)": 0.285817505,
+      "MeMo build (training data)": 5.526799955,
+      "Update experiment": 0.47192949
+    },
+    "total": 23.818706525
+  },
+  "latency_pre": {
+    "rag": {
+      "n": 50,
+      "p50_s": 2.5155000000000003,
+      "p95_s": 5.884,
+      "max_s": 6.046,
+      "cold_start_s": 16.421,
+      "retrieval_p50_s": 0.6561,
+      "generation_p50_s": 1.8090000000000002
+    },
+    "memo": {
+      "n": 50,
+      "p50_s": 38.2445,
+      "p95_s": 77.636,
+      "max_s": 85.32,
+      "cold_start_s": 10.839,
+      "executive_p50_s": 25.0855,
+      "memory_p50_s": 12.655000000000001
+    },
+    "closed_book": {
+      "n": 50,
+      "p50_s": 1.302,
+      "p95_s": 3.366,
+      "max_s": 4.831,
+      "cold_start_s": null
+    }
+  },
+  "latency_post": {
+    "rag": {
+      "n": 50,
+      "p50_s": 2.5595,
+      "p95_s": 4.859,
+      "max_s": 6.307,
+      "cold_start_s": 25.592,
+      "retrieval_p50_s": 0.7222,
+      "generation_p50_s": 1.8575
+    },
+    "memo": {
+      "n": 50,
+      "p50_s": 31.122500000000002,
+      "p95_s": 63.341,
+      "max_s": 76.715,
+      "cold_start_s": 12.199,
+      "executive_p50_s": 25.771500000000003,
+      "memory_p50_s": 5.515000000000001
+    }
+  },
+  "memo_protocol": {
+    "n": 50,
+    "entity_turns": {
+      "1": 50
+    },
+    "answer_turns": {
+      "1": 16,
+      "2": 21,
+      "3": 9,
+      "4": 4
+    },
+    "answer_turns_mean": 2.02,
+    "memory_questions": [
+      5,
+      2,
+      7,
+      5,
+      11,
+      5,
+      4,
+      6,
+      5,
+      5,
+      7,
+      5,
+      5,
+      7,
+      8,
+      4,
+      12,
+      10,
+      7,
+      4,
+      5,
+      8,
+      15,
+      9,
+      13,
+      9,
+      15,
+      6,
+      6,
+      7,
+      8,
+      5,
+      7,
+      5,
+      17,
+      6,
+      8,
+      8,
+      8,
+      9,
+      5,
+      13,
+      10,
+      7,
+      14,
+      4,
+      8,
+      9,
+      16,
+      7
+    ],
+    "memory_questions_mean": 7.82,
+    "memory_questions_median": 7.0,
+    "memory_questions_total": 391,
+    "memory_idk": 0,
+    "executive_calls_mean": 5.02,
+    "abstained": 1
+  },
+  "probes": [
+    {
+      "probe_set": "base",
+      "order": 0,
+      "label": "Base Qwen2.5-3B, no adapter",
+      "questions": 200,
+      "n_unstated": 71,
+      "paraphrase_unstated_recall": 0.0028,
+      "paraphrase_all_unstated_correct": 0.0,
+      "paraphrase_token_f1": 0.2268
+    },
+    {
+      "probe_set": "base",
+      "order": 3,
+      "label": "Epoch 3 (memo-lora-v1)",
+      "questions": 200,
+      "n_unstated": 71,
+      "paraphrase_unstated_recall": 0.2894,
+      "paraphrase_all_unstated_correct": 0.1831,
+      "paraphrase_token_f1": 0.5917,
+      "trained_unstated_recall": 0.2864,
+      "trained_all_unstated_correct": 0.1831,
+      "trained_token_f1": 0.724
+    },
+    {
+      "probe_set": "base",
+      "order": 4,
+      "label": "Epoch 4 (memo-lora-v2)",
+      "questions": 200,
+      "n_unstated": 71,
+      "paraphrase_unstated_recall": 0.281,
+      "paraphrase_all_unstated_correct": 0.1408,
+      "paraphrase_token_f1": 0.6004,
+      "trained_unstated_recall": 0.381,
+      "trained_all_unstated_correct": 0.2254,
+      "trained_token_f1": 0.7684
+    },
+    {
+      "probe_set": "base",
+      "order": 5,
+      "label": "Epoch 5 (memo-lora-v2)",
+      "questions": 200,
+      "n_unstated": 71,
+      "paraphrase_unstated_recall": 0.3951,
+      "paraphrase_all_unstated_correct": 0.2535,
+      "paraphrase_token_f1": 0.6299,
+      "trained_unstated_recall": 0.5686,
+      "trained_all_unstated_correct": 0.3944,
+      "trained_token_f1": 0.8337
+    },
+    {
+      "probe_set": "base",
+      "order": 6,
+      "label": "Epoch 6 (memo-lora-v2)",
+      "questions": 200,
+      "n_unstated": 71,
+      "paraphrase_unstated_recall": 0.4365,
+      "paraphrase_all_unstated_correct": 0.2817,
+      "paraphrase_token_f1": 0.6362,
+      "trained_unstated_recall": 0.6049,
+      "trained_all_unstated_correct": 0.4225,
+      "trained_token_f1": 0.859
+    },
+    {
+      "probe_set": "base",
+      "order": 7,
+      "label": "After the 10-Q update",
+      "questions": 200,
+      "n_unstated": 71,
+      "paraphrase_unstated_recall": 0.4178,
+      "paraphrase_all_unstated_correct": 0.2676,
+      "paraphrase_token_f1": 0.6122,
+      "trained_unstated_recall": 0.5708,
+      "trained_all_unstated_correct": 0.4225,
+      "trained_token_f1": 0.7904
+    },
+    {
+      "probe_set": "update",
+      "order": 6,
+      "label": "Epoch 6 (memo-lora-v2)",
+      "questions": 50,
+      "n_unstated": 34,
+      "paraphrase_unstated_recall": 0.0735,
+      "paraphrase_all_unstated_correct": 0.0294,
+      "paraphrase_token_f1": 0.5807,
+      "trained_unstated_recall": 0.0924,
+      "trained_all_unstated_correct": 0.0294,
+      "trained_token_f1": 0.6266
+    },
+    {
+      "probe_set": "update",
+      "order": 7,
+      "label": "After the 10-Q update",
+      "questions": 50,
+      "n_unstated": 34,
+      "paraphrase_unstated_recall": 0.6302,
+      "paraphrase_all_unstated_correct": 0.5294,
+      "paraphrase_token_f1": 0.7575,
+      "trained_unstated_recall": 0.951,
+      "trained_all_unstated_correct": 0.9412,
+      "trained_token_f1": 0.9715
+    }
+  ],
+  "training": [
+    {
+      "run_id": "memo-lora-v1",
+      "examples": 14855,
+      "global_steps": 2787,
+      "train_loss": 0.6375810905815155,
+      "wall_s": 8792.0,
+      "tokens_per_s": 618.5,
+      "peak_reserved_mb": 7022.0,
+      "power_mean_w": 131.3299074609601,
+      "energy_kwh": 0.32073524962024336
+    },
+    {
+      "run_id": "memo-lora-v2",
+      "examples": 14855,
+      "global_steps": 5574,
+      "train_loss": 0.14820700113945295,
+      "wall_s": 8987.4,
+      "tokens_per_s": 605.0,
+      "peak_reserved_mb": 7308.0,
+      "power_mean_w": 129.8766685552408,
+      "energy_kwh": 0.3242377259438786
+    }
+  ],
+  "memo_update_train_s": 2938.553,
+  "hallucination_versions": {
+    "rag": {
+      "rescored": 39,
+      "v1": 5,
+      "v2": 0,
+      "changed": [
+        "mh-013",
+        "mh-015",
+        "mh-016",
+        "mh-017",
+        "mh-019"
+      ]
+    },
+    "memo": {
+      "rescored": 49,
+      "v1": 32,
+      "v2": 32,
+      "changed": []
+    },
+    "closed_book": {
+      "rescored": 3,
+      "v1": 1,
+      "v2": 1,
+      "changed": []
+    }
+  },
+  "spotcheck": {
+    "items": 10,
+    "correct_agreement": 10,
+    "hallucinated_agreement": 10,
+    "facts_agreed": 18,
+    "facts_total": 18,
+    "scored_items": 10,
+    "score_mean_abs_diff": 0.027,
+    "score_max_abs_diff": 0.08
+  }
+}

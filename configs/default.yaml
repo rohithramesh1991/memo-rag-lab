@@ -141,3 +141,33 @@ evaluation:
   bootstrap_samples: 10000
   confidence: 0.95
   seed: 42
+
+# ---------------------------------------------------------------------------
+# Phase 5 report: the runs behind every reported number (eval/report.py). Superseded or scratch
+# runs (the v1 datagen pilot, raw-ablation ingests, the update attempt stopped by the base-only
+# guard) are left out here and counted only in the project's total API spend.
+# ---------------------------------------------------------------------------
+report:
+  eval_pre: eval-pre-20261203-043040
+  eval_post: eval-post-20261203-094702
+  parse: parse-20261202-132042             # Docling over the 8 base excerpts (shared by both systems)
+  eval_set: evalset-20261202-134523
+  rag_ingest: ingest-20261202-143437       # chunk -> Haiku contexts -> LanceDB
+  memo_datagen:                            # steps 1-4 (v2 pilot doc + the other 7), step 5, assembly
+    - memo-datagen-pilot-20261202-162935
+    - memo-datagen-20261202-163715
+    - memo-crossdoc-20261202-173230
+    - memo-assemble-20261202-173539
+  memo_train: [memo-train-20261202-180702, memo-train-20261202-213650]   # epochs 1-3, 4-6
+  memo_train_models: [memo-lora-v1, memo-lora-v2]
+  rag_update: rag-update-20261203-052935
+  memo_update: memo-update-20261203-053141
+  memo_update_model: memo-lora-v2-update
+  probes:                                  # base + v1, epochs 4-6, update (10-Q probe, control, base probe)
+    - memo-probe-20261202-205859
+    - memo-probe-20261203-000926
+    - memo-probe-20261203-002932
+    - memo-probe-20261203-004804
+    - memo-probe-20261203-062609
+    - memo-probe-20261203-062820
+    - memo-probe-20261203-063031

@@ -162,6 +162,23 @@ class EvaluationCfg(_Strict):
     seed: int
 
 
+class ReportCfg(_Strict):
+    """Run ids behind every reported number (Phase 5)."""
+
+    eval_pre: str
+    eval_post: str
+    parse: str
+    eval_set: str
+    rag_ingest: str
+    memo_datagen: list[str]
+    memo_train: list[str]
+    memo_train_models: list[str]
+    rag_update: str
+    memo_update: str
+    memo_update_model: str
+    probes: list[str]
+
+
 class Config(_Strict):
     models: ModelsCfg
     paths: PathsCfg
@@ -174,6 +191,7 @@ class Config(_Strict):
     memo_datagen: MemoDatagenCfg
     memo_update: MemoUpdateCfg
     evaluation: EvaluationCfg
+    report: ReportCfg
 
     def route(self, name: str) -> RouteCfg:
         try:

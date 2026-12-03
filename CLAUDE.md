@@ -55,6 +55,7 @@ memo-rag-lab/
 │   ├── textmatch.py          # quote normalisation for validators and hit rates
 │   ├── rag/                  # contextualize.py  index.py  retrieve.py  answer.py (System A library)
 │   ├── evaluation/           # systems.py  baselines.py  runner.py  judge.py  numeric.py  stats.py
+│   ├── report/               # data.py (every reported number)  charts.py  summary.py
 │   ├── llm.py                # the only place that calls the Anthropic SDK
 │   ├── telemetry.py          # timed stages, peak VRAM, JSONL events
 │   └── gpu.py                # VRAM cap and guard
@@ -69,7 +70,7 @@ memo-rag-lab/
 ├── tests/
 ├── models/    # LoRA adapters (git-ignored)
 ├── index/     # LanceDB tables (git-ignored)
-└── results/   runs/<run_id>/  summary.md  charts/
+└── results/   runs/<run_id>/  summary.md  charts/  report_data.json  training_summaries.json  judge_spotcheck/
 ```
 
 `pipelines/`, `eval/` and `scripts/` hold entry-point scripts run by path, not importable packages (the numbered MeMo files cannot be imported anyway). Anything two scripts share moves into `src/memo_rag_lab/`.
@@ -135,7 +136,7 @@ uv run python eval/judge.py --run <run_id>                                # judg
 uv run python eval/baselines.py --dry-run                                 # closed-book alone (= --systems closed_book)
 uv run python eval/spotcheck.py                                          # blind 10-answer sheet -> results/judge_spotcheck/
 uv run python eval/spotcheck.py --score                                  # after hand grading: agreement with the judge
-uv run python eval/report.py --run <run_id>
+uv run python eval/report.py                                             # summary.md, charts, report_data.json (no API); --pre/--post override
 
 # quality
 uv run pytest
@@ -387,6 +388,17 @@ Report from it: ingestion or training time, API cost and compute cost split into
 
 **Report** (`report.py`): regenerates `results/summary.md` and `results/charts/*.png` from saved run artifacts with matplotlib and seaborn. Charts: accuracy by category with confidence intervals, hallucination against abstention, cost breakdown, latency p50/p95, update agility, turns per question for MeMo. Sized and labelled to read on LinkedIn and in the README without a caption.
 
+**Implementation** (`src/memo_rag_lab/report/`, CLI `eval/report.py`, built 2026-12-03):
+- The runs behind every number are pinned under `report:` in `configs/default.yaml` (`ReportCfg`), so superseded or scratch runs (v1 pilot, raw-ablation ingests, the stopped update attempt) never leak in; they count only in the project's total spend. `data.py` computes everything (no API, no GPU); `report_data.json` holds every number shown; `summary.md` is the table view of every chart and says it is generated.
+- **Telemetry gotcha:** stage-summary events (`contextualize_all`, an update's `steps1-4` and `total`) repeat their calls' `cost_usd` without a `model`; summing every event double-counted RAG's build ($0.57 vs $0.286) and the update experiment. `data.api_cost` counts only events with a model id. Project API total over every run directory: **$23.82**.
+- Medians use `statistics.median` and p95 nearest rank, exactly as `runner.summarise_records`, so report and run logs agree.
+- Training power/timing lives in git-ignored `models/*/train_summary.json`; the report copies the fields it uses to the committed `results/training_summaries.json` and reads that on a fresh clone. Dollars for local compute are always recomputed from kWh and seconds with the current `pricing.yaml` (old summaries stored placeholder-rate dollars).
+- Cost accounting: build = shared Docling parse (counted in both systems) + RAG ingest or MeMo data synthesis + training; GPU time priced at the cloud rate for every GPU stage, electricity only where power was sampled (training). Per-query GPU time (RAG embed + rerank, MeMo memory) is under $0.002 per answer. Results: build RAG $0.31 vs MeMo $7.28 (23x); add one filing $0.012 vs $0.75; 100 answers $1.14 vs $4.88 (closed-book $0.17).
+- Outcome classes are exclusive (abstained > contradicts > correct > incomplete); post-update MeMo mh-005 is both judged correct and flagged, so counts as a contradiction (it is a base question, not in the chart's fresh rows).
+- Charts follow the dataviz skill: system colors are the reference palette's first three slots (RAG blue `#257de0`, MeMo orange `#f47230`, closed-book aqua `#00b894`), validated all-pairs for CVD; orange and aqua are under 3:1 contrast on white, so every chart carries value labels and summary.md is the table view. Outcome colors use the status palette with labels. Bars are capped in thickness with rounded data ends (`rrect`, pixel-circular corners computed from the axes transform, so axis limits must be set before drawing). 1800x1012 PNGs, takeaway titles computed from the data, auto-shrunk if too wide. Fonts: Segoe UI, falling back to DejaVu Sans. seaborn is not used by the charts.
+- `tests/test_report.py`: outcome precedence, summary events excluded from cost, runner-matching percentiles, two-way GPU pricing, the cost roll-up (shared parse, unsampled energy left empty), the update comparison, probe labelling, money formatting.
+- **README** (written 2026-12-03 for engineers and hiring managers reading the repo or a LinkedIn link): verdict and key table first, then systems, results with charts, where each architecture wins, methodology notes (fairness, judge v2 disclosure with before/after counts, spot check, imperfect blinding, near-duplicate filter, MaxP reranking, repeated facts, no sampling control, latency, hallucination scope), the 11 deviations, limitations (incl. cloud-GPU basis: $0.35/h marketplace vs about $1/h hyperscaler on-demand A10G; Qwen licence) and reproduction with measured cost per stage. Paper authors are not named (unverified); the README cites the arXiv id and official repo.
+
 ## Roadmap and status
 
 Work one phase at a time and meet its exit criteria before starting the next. Tick items here as they land.
@@ -416,8 +428,8 @@ Work one phase at a time and meet its exit criteria before starting the next. Ti
 - [x] Judge spot check against 10 hand-graded answers (2026-12-03: the user's blind grades agree with the judge on correct 10/10, hallucinated 10/10 and fact verdicts 18/18; optional 0-1 scores within 0.027 on average, max 0.08)
 
 **Phase 5: Reporting and polish**
-- [ ] `report.py` regenerates every table and chart from run artifacts in one command
-- [ ] README with findings, the deviations list, limitations, and reproduction steps
+- [x] `report.py` regenerates every table and chart from run artifacts in one command (2026-12-03: 8 charts, summary.md, report_data.json; 120 offline tests pass)
+- [x] README with findings, the deviations list, limitations, and reproduction steps (2026-12-03; awaiting the user's review)
 
 ## Gotchas
 
