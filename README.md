@@ -5,9 +5,10 @@
 **[Open the live dashboard](https://rohithramesh1991.github.io/memo-rag-lab/)** to explore every
 chart and compare both systems' answers question by question.
 
-MeMo ("Memory as a Model", [arXiv:2605.15156](https://arxiv.org/abs/2605.15156)) proposes
-replacing retrieval with a small language model fine-tuned to *be* the corpus, queried by a
-larger model in a structured multi-turn protocol. This repository puts that idea next to a
+MeMo ("Memory as a Model", [arXiv:2605.15156](https://arxiv.org/abs/2605.15156)) answers
+questions without a retrieval index: a small language model is fine-tuned to *be* the corpus,
+and a larger model queries it in a structured multi-turn protocol. The paper does not claim RAG
+is obsolete; that is the question this repository asks. It puts MeMo next to a
 production-style hybrid RAG pipeline on the same documents, the same questions and the same
 answering model, and measures what a practising engineer would ask about: accuracy,
 hallucination, cost, latency, and how fast each system absorbs a new document.
