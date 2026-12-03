@@ -118,9 +118,16 @@ class MemoProtocolCfg(_Strict):
     grounding_turns: int
     entity_turns: int
     answer_turns: int
+    dead_end_threshold: int
+    max_sub_questions: int
     memory_temperature_grounding: float
+    memory_temperature_entity: float
     memory_temperature_answer: float
     memory_max_new_tokens: int
+    memory_batch_size: int
+    memory_prompt: Literal["official", "plain"]
+    adapter: str
+    merge_adapter: bool
 
 
 class MemoDatagenCfg(_Strict):

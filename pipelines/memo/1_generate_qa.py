@@ -32,6 +32,7 @@ from memo_rag_lab.corpus import load_manifest
 from memo_rag_lab.llm import LLM
 from memo_rag_lab.memo import datagen as G
 from memo_rag_lab.memo.estimate import Assumptions, estimate_crossdoc, estimate_doc
+from memo_rag_lab.rag.index import embed_texts
 from memo_rag_lab.telemetry import Telemetry, new_run_id
 
 
@@ -61,55 +62,6 @@ def _merge(rows_per_doc):
     return list(merged.values())
 
 
-def run_doc(llm: LLM, doc, cfg, workers: int) -> list[G.StepStats]:
-    m = cfg.memo_datagen
-    out = G.gen_dir(cfg, doc.doc_id)
-    chunks = G.load_doc_chunks(doc, cfg)
-    stats = []
-
-    units = G.step1_units(doc, chunks, cfg)
-    stats.append(G.run_units(llm, units, out / "step1.jsonl", workers, G.parse_step1))
-    s1 = G.step1_pairs(cfg, doc)
-
-    units = G.step2_units(doc, chunks, s1, m.consolidation_max_pairs)
-    stats.append(G.run_units(llm, units, out / "step2.jsonl", workers, G.parse_step2))
-    s2, s2_chunks = G.step2_pairs(cfg, doc)
-
-    budget = m.check_max_pairs
-    units = G.step3_units(doc, chunks, s1, s2, s2_chunks, budget)
-    st3 = G.run_units(llm, units, out / "step3.jsonl", workers, G.parse_step3)
-    missing = G.missing_verdicts(cfg, doc)
-    if missing:  # one retry pass for pairs the checker skipped
-        retry = G.step3_units(doc, chunks, s1, s2, s2_chunks, budget, only=missing, suffix="r")
-        r = G.run_units(llm, retry, out / "step3.jsonl", workers, G.parse_step3, prune=False)
-        st3.units += r.units
-        st3.cost_usd += r.cost_usd
-        st3.output_tokens += r.output_tokens
-        st3.cache_read_tokens += r.cache_read_tokens
-        print(f"  step3 retry: {len(missing)} pairs without a verdict, {r.units} units")
-    verified, verdicts = G.verified_pairs(cfg, doc)
-    st3.pairs = sum(len(v) for v in verified.values())
-    stats.append(st3)
-
-    units = G.step4_units(doc, chunks, verified, m.entity_max_pairs)
-    stats.append(G.run_units(llm, units, out / "step4.jsonl", workers, G.parse_step4))
-    stats[-1].pairs = len(G.entity_pairs(cfg, doc))
-    print(f"  verdicts: {verdicts}")
-    return stats
-
-
-def _embed_texts(cfg, texts: list[str]):
-    from memo_rag_lab import gpu
-    from memo_rag_lab.rag.index import embed, load_embedder
-
-    gpu.apply_vram_cap()
-    model = load_embedder(cfg)
-    vecs = embed(model, texts, 64)
-    del model
-    gpu.free_gpu()
-    return vecs
-
-
 def run_crossdoc(cfg, base, dry_run: bool, workers: int) -> None:
     from memo_rag_lab.memo import crossdoc as X
     from memo_rag_lab.memo.estimate import StepEstimate, _price
@@ -122,7 +74,7 @@ def run_crossdoc(cfg, base, dry_run: bool, workers: int) -> None:
         sys.exit(1)
     pool = X.pair_pool(cfg, base)
     print(f"step 5: {len(pool):,} verified and entity pairs from {len(base)} documents; embedding")
-    vecs = _embed_texts(cfg, [f"Q: {p['question']}\nA: {p['answer']}" for p in pool])
+    vecs = embed_texts(cfg, [f"Q: {p['question']}\nA: {p['answer']}" for p in pool])
     units = X.step5_units(cfg, base, vecs, pool)
     if dry_run:
         a = Assumptions()
@@ -157,7 +109,7 @@ def run_assemble(cfg, base, dry_run: bool, workers: int) -> None:
     evalq = []
     for key in ("eval_questions", "dev_questions"):
         evalq += json.loads(cfg.paths.resolve(key).read_text(encoding="utf-8"))
-    vecs = _embed_texts(cfg, [p["question"] for p in pairs] + [q["question"] for q in evalq])
+    vecs = embed_texts(cfg, [p["question"] for p in pairs] + [q["question"] for q in evalq])
     tv, ev = vecs[: len(pairs)], vecs[len(pairs) :]
     mask, best, score = A.near_duplicates(tv, ev, m.near_duplicate_cosine)
     kept = [p for p, drop in zip(pairs, mask, strict=True) if not drop]
@@ -264,7 +216,7 @@ def main(
     for d in targets:
         print(f"\n== {d.doc_id}")
         t_doc = time.perf_counter()
-        for s in run_doc(llm, d, cfg, workers):
+        for s in G.run_doc_steps(llm, d, cfg, workers):
             failed = f", {len(s.failed)} FAILED" if s.failed else ""
             print(f"  {s.step}: {s.units} units ({s.done_before} done before{failed}), "
                   f"{s.pairs:,} pairs, ${s.cost_usd:.3f}, out {s.output_tokens:,} tok, "

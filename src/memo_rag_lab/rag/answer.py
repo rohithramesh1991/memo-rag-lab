@@ -16,13 +16,12 @@ from memo_rag_lab.chunking import text_with_page_markers
 from memo_rag_lab.config import Config, load_pricing
 from memo_rag_lab.llm import LLM, Usage, cost_usd
 from memo_rag_lab.rag.retrieve import Hit, Retrieval
-from memo_rag_lab.schemas import FinalAnswer
+from memo_rag_lab.schemas import ABSTAIN_TEXT, FinalAnswer
 
 ROUTE = "rag_answer"
-ABSTAIN_TEXT = "Not found in the provided documents."
 _CITATION = re.compile(r"\[([a-z0-9][a-z0-9-]*?)\s+p\.?\s*(\d+)\]")
 
-SYSTEM = """\
+SYSTEM = f"""\
 You answer questions about SEC filings (10-K and 10-Q reports) using only the excerpts provided \
 with each question.
 
@@ -32,7 +31,7 @@ Rules:
 number in the nearest [page N] line above that fact in the excerpt. Put the citation right after \
 the sentence or figure it supports.
 3. If the excerpts do not contain what is needed to answer, set abstained to true and answer \
-exactly: Not found in the provided documents.
+exactly: {ABSTAIN_TEXT}
 4. If the excerpts support only part of the answer, give that part with citations, say what is \
 missing, and set abstained to false.
 5. For a calculation, show each input with its citation, then the result with its unit.

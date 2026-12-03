@@ -9,6 +9,8 @@ similar pairs (bge-m3 cosine) from other companies' filings.
 
 from __future__ import annotations
 
+from typing import Literal
+
 import numpy as np
 
 from memo_rag_lab.config import Config
@@ -34,22 +36,36 @@ def _format(doc_id: str, pairs: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def step5_units(cfg: Config, docs: list[Doc], vectors: np.ndarray, pool: list[dict]) -> list[Unit]:
-    """Anchors per document and their nearest pairs from other companies."""
+def step5_units(
+    cfg: Config,
+    docs: list[Doc],
+    vectors: np.ndarray,
+    pool: list[dict],
+    exclude: Literal["ticker", "doc_id"] = "ticker",
+    anchors_per_doc: int | None = None,
+    system: str = P.CROSSDOC,
+) -> list[Unit]:
+    """Anchors per document and their nearest pairs from other companies.
+
+    ``docs`` are the anchor documents; candidates come from the whole ``pool``. With
+    ``exclude="doc_id"`` candidates may come from the anchor's own company but not its own
+    document: the update experiment pairs a 10-Q with the same company's 10-K.
+    """
     m = cfg.memo_datagen
-    tickers = np.array([p["ticker"] for p in pool])
+    n_anchors = anchors_per_doc or m.crossdoc_anchors_per_doc
+    keys = np.array([p[exclude] for p in pool])
     units = []
     for di, d in enumerate(docs):
         idx = [i for i, p in enumerate(pool) if p["doc_id"] == d.doc_id]
         ents = [i for i in idx if pool[i].get("origin") == "step4"]
         facts = [i for i in idx if pool[i].get("origin") != "step4"]
-        k_ent = min(len(ents), m.crossdoc_anchors_per_doc // 2)
+        k_ent = min(len(ents), n_anchors // 2)
         anchors = sample(ents, k_ent, m.seed + di)
-        anchors += sample(facts, m.crossdoc_anchors_per_doc - k_ent, m.seed + 100 + di)
+        anchors += sample(facts, n_anchors - k_ent, m.seed + 100 + di)
         for ai in anchors:
             anchor = pool[ai]
             sims = vectors @ vectors[ai]
-            sims[tickers == anchor["ticker"]] = -np.inf  # other companies only
+            sims[keys == anchor[exclude]] = -np.inf  # other companies (or documents) only
             top = [int(j) for j in np.argsort(-sims)[: m.crossdoc_candidates] if sims[j] > -np.inf]
             if not top:
                 continue
@@ -70,7 +86,7 @@ def step5_units(cfg: Config, docs: list[Doc], vectors: np.ndarray, pool: list[di
                     f"x-{anchor['qid']}",
                     d.doc_id,
                     "qa_synthesis",
-                    P.CROSSDOC,
+                    system,
                     user,
                     CrossBatch,
                     {"anchor_doc": anchor["doc_id"], "candidate_docs": sorted(by_doc)},

@@ -93,8 +93,8 @@ lora:
   alpha: 32
   dropout: 0.05
   target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
-  per_device_batch_size: 2
-  grad_accum_steps: 8         # effective batch 16
+  per_device_batch_size: 8    # sequences are short (median 113, max 344 tokens); smoke test peaked at 5.2 GiB for 2x512
+  grad_accum_steps: 2         # effective batch 16
   learning_rate: 2.0e-4
   lr_scheduler: constant_with_warmup
   warmup_ratio: 0.05
@@ -105,9 +105,20 @@ lora:
   save_steps: 200
 
 memo_protocol:
+  # Budgets and thresholds from the official structured multi-turn eval (MuSiQue/BCP scripts).
   grounding_turns: 1
   entity_turns: 7
   answer_turns: 8
+  dead_end_threshold: 3                # a sub-question with this many "I don't know"s is a dead end
+  max_sub_questions: 12                # per Executive turn; extras are dropped (bounds a memory batch)
   memory_temperature_grounding: 0.1   # local Qwen sampling (paper values); not sent to Claude
+  memory_temperature_entity: 0.1
   memory_temperature_answer: 0.3
-  memory_max_new_tokens: 256
+  memory_max_new_tokens: 512           # official SM max_tokens
+  memory_batch_size: 16
+  # How a sub-question is put to the memory model: "official" wraps it in the official repo's
+  # answer-or-say-"I don't know" JSON prompt; "plain" sends the bare question, as in training.
+  memory_prompt: plain                 # official | plain; plain won on 200 probes (2026-12-03, see CLAUDE.md)
+  adapter: memo-lora-v2/epoch-6        # under paths.models; best of epochs 4-6 on paraphrased probes (2026-12-03)
+  merge_adapter: true                  # serve a bf16 model with the LoRA merged in (much faster)
+

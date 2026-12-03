@@ -53,14 +53,16 @@ memo-rag-lab/
 │   ├── corpus.py             # manifest models, page maps, base/fresh split, PDF slicing
 │   ├── chunking.py           # structure-aware chunks (shared by RAG and MeMo)
 │   ├── textmatch.py          # quote normalisation for validators and hit rates
-│   ├── rag/                  # contextualize.py  index.py  retrieve.py (System A library)
+│   ├── rag/                  # contextualize.py  index.py  retrieve.py  answer.py (System A library)
 │   ├── llm.py                # the only place that calls the Anthropic SDK
 │   ├── telemetry.py          # timed stages, peak VRAM, JSONL events
 │   └── gpu.py                # VRAM cap and guard
 ├── pipelines/
 │   ├── rag/   ingest.py (chunk → contextualize → index)  retrieve.py  answer.py  update.py
-│   └── memo/  1_generate_qa.py  2_train_lora.py  3_serve_eval.py  executive.py  memory.py  update.py
-│                (synthesis prompts, units and estimates live in src/memo_rag_lab/memo/)
+│   └── memo/  1_generate_qa.py  2_train_lora.py  3_serve_eval.py  update.py
+│                (synthesis prompts, units and estimates, the memory model and the Executive
+│                 protocol live in src/memo_rag_lab/memo/: memory.py  executive.py  executive_prompts.py;
+│                 training.py holds the QLoRA pieces shared by the training scripts)
 ├── eval/      build_eval_set.py  validate_eval_set.py  run_eval.py  judge.py  baselines.py  report.py
 ├── scripts/   smoke_gpu.py  smoke_api.py  prepare_corpus.py  parse_corpus.py
 ├── tests/
@@ -109,8 +111,14 @@ uv run python pipelines/rag/update.py --pdf X.pdf --doc-id scratch-x <metadata> 
 uv run python pipelines/memo/1_generate_qa.py --pilot --dry-run   # steps 1-4 on one document + full projection
 uv run python pipelines/memo/1_generate_qa.py --pilot             # run the pilot
 uv run python pipelines/memo/1_generate_qa.py --dry-run
-uv run python pipelines/memo/2_train_lora.py
-uv run python pipelines/memo/3_serve_eval.py --questions data/dev_questions.json
+uv run python pipelines/memo/2_train_lora.py --benchmark   # time a few steps at micro-batch 4 and 8, estimate the run
+uv run python pipelines/memo/2_train_lora.py               # full run -> models/memo-lora-v1/ (resumes from checkpoints)
+uv run python pipelines/memo/2_train_lora.py --probe       # sanity gate: adapter vs base on the probe set (local, ~25 min)
+uv run python pipelines/memo/2_train_lora.py --continue-from memo-lora-v1 --epochs 6 --run-id memo-lora-v2 --dry-run
+uv run python pipelines/memo/2_train_lora.py --probe --run-id memo-lora-v2 --adapter epoch-4 --skip-base
+uv run python pipelines/memo/3_serve_eval.py --dry-run --questions data/dev_questions.json --questions data/eval_questions.json
+uv run python pipelines/memo/3_serve_eval.py --check-memory 60    # merged vs unmerged, official vs plain prompt (local, no API)
+uv run python pipelines/memo/3_serve_eval.py --questions data/dev_questions.json --show
 
 # evaluation and report
 uv run python eval/run_eval.py --systems rag memo closed_book
@@ -254,6 +262,14 @@ Output is chat-format JSONL in `data/memo/train.jsonl` with `meta` (step, doc_id
 - 4-bit NF4 with double quantisation, bf16 compute, gradient checkpointing.
 - LoRA `r=16`, `lora_alpha=32`, dropout 0.05, targets `q_proj k_proj v_proj o_proj gate_proj up_proj down_proj` (the paper's LoRA runs adapt all attention and MLP projections).
 - Batch size 2 with gradient accumulation for an effective batch of 16-32; LR 2e-4, constant schedule with 5% warmup, weight decay 0.01, 3 epochs to start.
+  - User decision 2026-12-02: micro-batch 8 x accumulation 2 (effective 16), since sequences are short (max 344 tokens) and VRAM has headroom; `--benchmark` compares micro-batch 4 and 8 first.
+  - Implementation (`2_train_lora.py`): TRL `SFTTrainer` on prompt/completion rows (`completion_only_loss=True` masks the prompt), length-grouped batches, PEFT model built explicitly (`prepare_model_for_kbit_training` + `get_peft_model`), `adamw_torch` default, checkpoints every `save_steps` (keep 3), automatic resume, `PowerSampler` (nvidia-smi) for energy. transformers 5 renames: `warmup_ratio` is gone (`warmup_steps` takes a float ratio) and `group_by_length` is `train_sampling_strategy="group_by_length"`. Qwen2.5's chat template adds its default system prompt when none is given; serving must use the same template.
+  - Benchmark 2026-12-02 (25 steps each, effective batch 16): micro 4 x accum 4 = 6.26 s/step, 436 tokens/s, 4.9 GiB peak reserved, 128 W, ≈4.8 h for 3 epochs; **micro 8 x accum 2 = 3.33 s/step, 704 tokens/s, 7.0 GiB, 148 W, ≈2.6 h (2,787 steps), ≈0.38 kWh**. Verified on a collated batch that only the answer and `<|im_end|>` carry loss. Early loss ~1.2, token accuracy ~0.70.
+  - Full run 2026-12-02 (`memo-lora-v1`, telemetry `results/runs/memo-train-20261202-180702`): 2,787 steps, 2.44 h wall, 619 tokens/s, peak 6.2 GiB allocated / 6.9 GiB reserved, mean 131 W, 0.32 kWh. Mean logged loss per epoch 0.995 / 0.598 / 0.331, token accuracy 0.745 / 0.829 / 0.900 (training data; the steady drop each epoch is memorisation, which is the goal, but the probe set decides whether it generalises to paraphrases). Adapter in `models/memo-lora-v1/adapter/`.
+  - Probe gate, v1 (200 probes, greedy, `models/memo-lora-v1/probe_results.json` holds every answer): the headline figure recall (adapter 56.4%, base 30.8%) is misleading, because most gold figures are stated in the question and any answer can echo them. **Recall of figures not in the question:** base 0.3%, adapter 28.9% on paraphrases and only 28.6% on the exact trained questions. Token F1 0.23 / 0.59 / 0.72. So the gate passes (the adapter clearly beats the base model, which mostly says it has no access), but v1 has learned the form of each answer (company, period, phrasing) far better than its figures: it answers with plausible wrong numbers (Intel FY2025 comprehensive income "-$2,503M" vs +$850M), even on trained questions. Unstated-figure recall by origin (paraphrase): step 1 20%, step 2 17%, step 4 69%, step 5 33%. Adapter generation is slow (23-28 new tok/s at batch 16 vs ~105 for the bare base): unmerged LoRA on a 4-bit base. Only 1/200 adapter answers hit `max_new_tokens`.
+  - `--continue-from memo-lora-v1 --epochs 6 --run-id memo-lora-v2` resumes v1's last checkpoint into a new run (transformers resets `max_steps`/`num_train_epochs` from the new args after loading the state; the constant LR schedule makes continuing clean) and exports `epoch-N/` adapters; `--probe --run-id X --adapter epoch-N --skip-base` probes one of them.
+  - Continuation 2026-12-02/03 (`memo-lora-v2`, epochs 4-6, telemetry `results/runs/memo-train-20261202-213650`): 2,787 more steps, 2.50 h, 605 tokens/s, peak 6.4 GiB allocated / 7.1 GiB reserved, 130 W, 0.32 kWh. Mean logged loss per epoch 0.20 / 0.14 / 0.11.
+  - **Probe by epoch** (paraphrases, recall of figures not stated in the question; `probe_results-epoch-N.json`): v1 (3 epochs) 28.9%, epoch 4 28.1%, epoch 5 39.5%, **epoch 6 43.6%** (all unstated figures right 28.2%, token F1 0.64; on the exact trained questions 60.5%). By origin at epoch 6: step 1 57%, step 2 39%, step 4 75%, step 5 27% (cross-document pairs did not improve past v1's 33%). Still rising at epoch 6, so more epochs might help further; not tried. **Chosen: `memo-lora-v2/epoch-6`** (`memo_protocol.adapter`). Even so, more than half of unstated figures are wrong on paraphrases: the Executive's corroboration rule matters.
 - **Loss on answer tokens only**, as in the paper.
 - Short max sequence length (QA pairs are short; start at 512), fixed seed, periodic checkpoints so a sleep or crash loses little.
 - Save to `models/<run_id>/`. Log loss, tokens per second, wall time and peak VRAM to telemetry.
@@ -271,6 +287,21 @@ The Memory model runs in-process through transformers (4-bit base plus adapter, 
 
 Memory temperatures follow the paper: 0.1 in Stages 1-2, 0.3 in Stage 3. Log every turn (sub-question, Memory answer, tokens, latency) so the report can show turns per question.
 
+**Official protocol, read 2026-12-02** (`evaluation_pipeline/structured_multi_turn/eval_msq_trng_structured_multi_step.py` and `general_eval_prompt_utils.py`, commit a679d32): budgets 7 entity / 8 answer turns, **dead-end threshold 3** (a sub-question with 3 "I don't know"s is listed as a dead end; per-candidate IDK counts drive rank decay and elimination), memory temperatures 0.1 / 0.1 / 0.3. Every sub-question goes to the memory model wrapped in `prepare_prompt_for_checking_mem_knowledge` ("Answer this question: ... only if highly confident, else say 'I don't know' ... strict JSON {answer, reasoning}"), although the memory model was trained on bare questions; the "I don't know"s feed dead ends and are filtered out before the final synthesis. The Executive's prompts request 3 paraphrases per sub-question, but the code queries only the canonical one. An unparsable Executive output is noted in the history and consumes its turn. The official final prompt allows general knowledge "clearly separated".
+
+**Implementation** (`src/memo_rag_lab/memo/executive.py`, `executive_prompts.py`, `memory.py`; `pipelines/memo/3_serve_eval.py`): the official control flow, with structured outputs (Pydantic schemas per phase) and the static instructions as cached system prompts. Adaptations: paraphrase fields dropped; prompts rewritten for 10-K questions (sub-questions name the company in full and the fiscal period, as the training questions do; calculations ask for each input and the derived figure; an entity already named in the question is confirmed on the first entity turn with no sub-questions); the Executive is told the memory can be confidently wrong and to corroborate a single-source figure; the final answer uses `executive_final` (same model and effort as `rag_answer`), the shared `FinalAnswer` schema, no outside knowledge and the same abstention text. Sub-questions are deduplicated and capped at `max_sub_questions` (12) per turn. `memory_prompt` (config) chooses `official` or `plain` (default); `--check-memory N` compares them on probe questions (recall, IDK rate) before any API run. A reply counts as "I don't know" only when little is left once the phrase is removed (`memory.is_idk`): the model often opens with "I don't know." and answers anyway. **Serving merges the adapter**: the 4-bit base is dequantised to bf16 (`model.dequantize`, exactly the weights the adapter was trained against) and the LoRA merged in (`merge_and_unload`); merging into the 4-bit weights would re-quantise the sum and round the small LoRA update away. `--check-memory` also measures merged-vs-unmerged agreement and speed; `tests/test_memo_memory.py` has a GPU test that the last-token logits match.
+**Memory check, 2026-12-03** (`memo-lora-v2/epoch-6`, all 200 probe paraphrases, greedy, 71 with figures the question does not state; `results/runs/memo-memcheck-20261203-012132`):
+
+| | unstated-figure recall | all unstated right | token F1 | tok/s | peak VRAM |
+|---|---|---|---|---|---|
+| unmerged, plain | 43.6% | 28.2% | 0.636 | 25 | 2.4 GiB |
+| unmerged, official | 40.0% | 22.5% | 0.572 | 26 | 2.6 GiB |
+| merged, plain | 45.8% | 29.6% | 0.640 | 62 | 7.5 GiB |
+| merged, official | 40.1% | 22.5% | 0.568 | 56 | 7.6 GiB |
+
+Decisions: **serve merged** (same accuracy, 2.5x faster, load 12 s vs 23 s; greedy outputs are identical on 56% of probes and token F1 0.89 against unmerged, because bf16 rounding of the merged weights flips near-tied tokens, which then compound; last-token logits match, GPU test passes); **plain prompt** (bare questions, as trained). The 3B memory model never follows the official wrapper's JSON format (0/200), and prefixes "I don't know." to 14-15% of replies that then answer anyway, often with correct figures. **No reply in 200 is a bare "I don't know"** under either style, so the protocol's dead-end and IDK-decay rules will rarely fire: this memory model never abstains, it is confidently wrong. The Executive's corroboration rule carries that load. (A first 60-probe check had only 15 questions with unstated figures and pointed the other way; the 200-probe run supersedes it.)
+**Dev run 2026-12-03** (9 base dev questions, `memo-answer-20261203-032316`): 9/9 completed, 0 failures, refusals, truncations or fallbacks, **0 abstentions**; $0.428 ($0.048/question, a third of the planning estimate; the estimator now uses these measured shapes); every entity confirmed on turn 1, 1.8 answer turns, 7.9 memory sub-questions per question, 0 "I don't know"; latency p50 42 s / p95 79 s (Executive 29 s, memory 13 s median), memory load 27 s at 7.2 GiB. Per phase, mean output tokens incl. thinking: grounding 680, entity 770, answer 1,090, final 135. Informal read (not judged): 3 correct (dev-sh-03, dev-mh-01, dev-mh-04), 2 partly correct (dev-mh-02, dev-mh-05), 4 wrong (dev-sh-01, dev-sh-02, dev-sh-04, dev-mh-03); RAG on the same nine: 7 correct, 1 approximately, 1 abstention. **Failure mode:** the memory model gives a different figure for each paraphrase (six distinct warranty-liability figures for dev-sh-01, none correct), and the Executive takes the figure that recurs, which is often a repeated error. In dev-mh-03 and dev-mh-05 the gold figure appeared in the trace and was outvoted. Wrong answers are stated as answers (sometimes hedged "not fully confirmed"), never as abstentions. Dry run 2026-12-02 (49 base dev + eval questions, planning assumptions): about $0.15/question expected ($7.25), $0.66 if every turn budget is used, $150 ceiling at max_tokens. Offline tests (`test_memo_executive.py`) script the Executive and memory to check budgets, exhaust/no-candidate/pivot paths, unusable outputs, IDK filtering, dead ends and the request shapes.
+
 ### `update.py`: adding the fresh document
 
 Default path: run the five-step pipeline on the addendum (with cross-document synthesis against related base chunks), then continue training the existing adapter on the new pairs mixed with a replay sample of the old ones. Keep the pre-update adapter as its own artifact. Stretch comparisons: a separate addendum adapter merged with TIES, and a full retrain as the upper bound.
@@ -285,6 +316,9 @@ Default path: run the five-step pipeline on the addendum (with cross-document sy
 6. Updates by continued training with replay, against the paper's train-and-merge experiment.
 7. Data synthesis can't set temperature (paper: 1.1 for generation, 0.0 for the check); consolidation and entity surfacing run per section group, not per whole document, with capped outputs; the self-containment check and fix are one call per source chunk.
 8. Cross-document synthesis samples a capped number of anchors per document and picks candidates by embedding similarity from other companies, instead of comparing every pair within benchmark-question evidence groups (which would leak the eval set and grow quadratically).
+9. Executive prompts adapted to 10-K questions (company-and-period sub-questions, input figures for calculations, figure corroboration), unused paraphrase requests dropped, structured outputs; the final answer may not use outside knowledge (official: allowed, separated) so that MeMo and RAG answer under the same rules.
+10. The memory model is served in-process through transformers with the LoRA merged into a dequantised bf16 base (paper: vLLM).
+11. Sub-questions go to the memory model as bare questions, as it was trained, not in the official "answer only if highly confident, else I don't know, strict JSON" wrapper: on the probe set the 3B model never produced the JSON, prefixed "I don't know." to answers it then gave anyway, and recalled fewer figures (40% vs 46%). It never gives a bare "I don't know", so the dead-end and IDK-decay rules seldom fire.
 
 Also note the licence: `Qwen2.5-3B-Instruct` is under the non-commercial Qwen Research licence. `Qwen/Qwen3-4B-Instruct-2507` (Apache-2.0) is a config-level swap if that matters.
 
@@ -343,9 +377,9 @@ Work one phase at a time and meet its exit criteria before starting the next. Ti
 
 **Phase 3: System B**
 - [x] Official MeMo prompts read; five-step generation piloted on one document, then run in full (2026-12-02: 14,855 training pairs + 200-pair probe set, $6.06 in total)
-- [ ] QLoRA training complete, peak VRAM under 14 GB in the log, adapter in `models/`
-- [ ] Probe-set recall clearly above the base model
-- [ ] Three-stage protocol answers all 40 base questions; update path implemented
+- [x] QLoRA training complete, peak VRAM under 14 GB in the log, adapter in `models/` (2026-12-02: 2.44 h, 6.9 GiB peak reserved, 0.32 kWh, `models/memo-lora-v1/adapter/`)
+- [x] Probe-set recall clearly above the base model (2026-12-02, v1: figures not stated in the question 28.9% vs 0.3%, token F1 0.59 vs 0.23; but figure memorisation is weak, see the training notes. 2026-12-03: continued to 6 epochs, `memo-lora-v2/epoch-6` reaches 43.6% and is the serving adapter)
+- [x] Three-stage protocol answers all 40 base questions (2026-12-03, `memo-answer-20261203-034649`: 40/40 answered, 0 abstentions, 0 failures/refusals/fallbacks, $1.83 ($0.046/question), entity 1.0 / answer 1.9 turns, 7.3 memory sub-questions, 0% I don't know, latency p50 36 s / p95 69 s, memory load 14 s at 7.2 GiB. Mechanics only: answers not inspected or judged, nothing tuned on them.) Update path: next, built in Phase 4
 
 **Phase 4: Evaluation and fresh-document injection**
 - [ ] `run_eval.py` and `judge.py` produce a complete scored run for both systems and the closed-book baseline

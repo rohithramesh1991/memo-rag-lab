@@ -83,3 +83,67 @@ def free_gpu() -> None:
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
+
+
+class PowerSampler:
+    """Samples board power with ``nvidia-smi`` on a background thread, for energy accounting.
+
+    Use as a context manager; afterwards ``mean_w``, ``max_w``, ``seconds`` and ``kwh`` describe
+    the period. If nvidia-smi is unavailable, the sampler records nothing and ``kwh`` is None.
+    """
+
+    def __init__(self, device: int = 0, interval_s: float = 5.0):
+        self.device, self.interval_s = device, interval_s
+        self.samples: list[float] = []
+        self.seconds = 0.0
+        self._stop = None
+        self._thread = None
+        self._t0 = 0.0
+
+    def _read(self) -> float | None:
+        import subprocess
+
+        try:
+            out = subprocess.run(
+                ["nvidia-smi", f"--id={self.device}", "--query-gpu=power.draw",
+                 "--format=csv,noheader,nounits"],
+                capture_output=True, text=True, timeout=5, check=True,
+            )  # fmt: skip
+            return float(out.stdout.strip().splitlines()[0])
+        except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+            return None
+
+    def _run(self) -> None:
+        while not self._stop.wait(self.interval_s):
+            w = self._read()
+            if w is not None:
+                self.samples.append(w)
+
+    def __enter__(self) -> PowerSampler:
+        import threading
+        import time
+
+        self._t0 = time.perf_counter()
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc) -> None:
+        import time
+
+        self._stop.set()
+        self._thread.join(timeout=10)
+        self.seconds = time.perf_counter() - self._t0
+
+    @property
+    def mean_w(self) -> float | None:
+        return sum(self.samples) / len(self.samples) if self.samples else None
+
+    @property
+    def max_w(self) -> float | None:
+        return max(self.samples) if self.samples else None
+
+    @property
+    def kwh(self) -> float | None:
+        return self.mean_w * self.seconds / 3_600_000 if self.samples else None

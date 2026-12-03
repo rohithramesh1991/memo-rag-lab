@@ -12,6 +12,8 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Category = Literal["single_hop", "multi_hop", "fresh"]
+# Both systems abstain with exactly this text, so the judge treats their abstentions alike.
+ABSTAIN_TEXT = "Not found in the provided documents."
 AnswerType = Literal["number", "date", "text", "list"]
 
 

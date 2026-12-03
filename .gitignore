@@ -38,6 +38,9 @@ results/runs/smoke-*/
 results/runs/corpus-*/
 results/runs/parse-*/
 results/runs/ingest-dry-*/
+# Memory checks reproduce the probe set (questions and gold answers), which lives in the
+# git-ignored data/memo/; their events.jsonl carries the summary metrics.
+results/runs/memo-memcheck-*/memory_check.json
 
 # Editors / OS
 .vscode/

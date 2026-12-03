@@ -200,3 +200,15 @@ def append_docs(docs: list[Doc], cfg: Config | None = None, *, table: str) -> di
         "write_s": round(write_s, 2),
         **stats,
     }
+
+
+def embed_texts(cfg: Config, texts: list[str], batch_size: int = 64) -> np.ndarray:
+    """Load bge-m3 under the VRAM cap, embed (normalised), and free the GPU again."""
+    from memo_rag_lab import gpu
+
+    gpu.apply_vram_cap()
+    model = load_embedder(cfg)
+    vecs = embed(model, texts, batch_size)
+    del model
+    gpu.free_gpu()
+    return vecs

@@ -1,0 +1,31 @@
+{
+  "adapter": "D:\\LLM_Projects\\memo-rag-lab\\models\\memo-lora-v2\\epoch-6",
+  "merge": true,
+  "memo_protocol": {
+    "grounding_turns": 1,
+    "entity_turns": 7,
+    "answer_turns": 8,
+    "dead_end_threshold": 3,
+    "max_sub_questions": 12,
+    "memory_temperature_grounding": 0.1,
+    "memory_temperature_entity": 0.1,
+    "memory_temperature_answer": 0.3,
+    "memory_max_new_tokens": 512,
+    "memory_batch_size": 16,
+    "memory_prompt": "plain",
+    "adapter": "memo-lora-v2/epoch-6",
+    "merge_adapter": true
+  },
+  "routes": {
+    "executive": {
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "max_tokens": null
+    },
+    "executive_final": {
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "max_tokens": null
+    }
+  }
+}

@@ -209,6 +209,23 @@ def parse_doc(converter, doc: Doc, cfg: Config | None = None) -> dict:
     return _write_export(result.document, doc, out, convert_s)
 
 
+def parse_from_pdf(doc: Doc, cfg: Config | None = None) -> dict:
+    """Parse one PDF from scratch on the GPU (no cache), as an update does, then free the GPU.
+
+    The time includes loading Docling's models, which an update pays too.
+    """
+    from docling.datamodel.base_models import InputFormat
+
+    from memo_rag_lab import gpu
+
+    converter = build_converter()
+    converter.initialize_pipeline(InputFormat.PDF)
+    meta = parse_doc(converter, doc, cfg)
+    del converter
+    gpu.free_gpu()
+    return meta
+
+
 def reexport_doc(doc: Doc, cfg: Config | None = None) -> dict:
     """Rebuild pages.jsonl, document.md and meta.json from a saved docling.json (no GPU)."""
     from docling_core.types.doc import DoclingDocument

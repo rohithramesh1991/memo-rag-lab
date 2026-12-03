@@ -32,7 +32,7 @@ from memo_rag_lab.chunking import chunk_doc, load_chunks
 from memo_rag_lab.config import load_config
 from memo_rag_lab.corpus import Doc, load_manifest, sha256_file
 from memo_rag_lab.llm import LLM
-from memo_rag_lab.parsing import build_converter, parse_doc
+from memo_rag_lab.parsing import parse_from_pdf
 from memo_rag_lab.rag.contextualize import CacheNotHitError, contextualize_doc
 from memo_rag_lab.rag.index import _connect, _refresh_fts, append_docs
 from memo_rag_lab.telemetry import Telemetry, new_run_id
@@ -115,13 +115,7 @@ def main(
     # 1. parse (always from the PDF) -----------------------------------------
     cap = gpu.apply_vram_cap()
     with tel.timed(system="rag", stage="update", step="parse", gpu=True, doc_id=doc.doc_id) as ev:
-        from docling.datamodel.base_models import InputFormat
-
-        converter = build_converter()
-        converter.initialize_pipeline(InputFormat.PDF)
-        pmeta = parse_doc(converter, doc, cfg)
-        del converter
-        gpu.free_gpu()
+        pmeta = parse_from_pdf(doc, cfg)
     steps["parse"] = ev["wall_s"]
     print(f"1. parse: {pmeta['n_pages']} pages, {pmeta['n_tables']} tables, {ev['wall_s']:.1f}s "
           f"(incl. model load), peak VRAM {ev['peak_vram_mb']:,.0f} MiB")  # fmt: skip

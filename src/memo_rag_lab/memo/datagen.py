@@ -543,3 +543,41 @@ def load_doc_chunks(doc: Doc, cfg: Config | None = None) -> list[Chunk]:
 def sample(items: list, k: int, seed: int) -> list:
     rng = random.Random(seed)
     return items if len(items) <= k else rng.sample(items, k)
+
+
+def run_doc_steps(llm: LLM, doc: Doc, cfg: Config, workers: int) -> list[StepStats]:
+    """Steps 1-4 on one document, resumable (completed units are skipped on rerun)."""
+    m = cfg.memo_datagen
+    out = gen_dir(cfg, doc.doc_id)
+    chunks = load_doc_chunks(doc, cfg)
+    stats = []
+
+    units = step1_units(doc, chunks, cfg)
+    stats.append(run_units(llm, units, out / "step1.jsonl", workers, parse_step1))
+    s1 = step1_pairs(cfg, doc)
+
+    units = step2_units(doc, chunks, s1, m.consolidation_max_pairs)
+    stats.append(run_units(llm, units, out / "step2.jsonl", workers, parse_step2))
+    s2, s2_chunks = step2_pairs(cfg, doc)
+
+    budget = m.check_max_pairs
+    units = step3_units(doc, chunks, s1, s2, s2_chunks, budget)
+    st3 = run_units(llm, units, out / "step3.jsonl", workers, parse_step3)
+    missing = missing_verdicts(cfg, doc)
+    if missing:  # one retry pass for pairs the checker skipped
+        retry = step3_units(doc, chunks, s1, s2, s2_chunks, budget, only=missing, suffix="r")
+        r = run_units(llm, retry, out / "step3.jsonl", workers, parse_step3, prune=False)
+        st3.units += r.units
+        st3.cost_usd += r.cost_usd
+        st3.output_tokens += r.output_tokens
+        st3.cache_read_tokens += r.cache_read_tokens
+        print(f"  step3 retry: {len(missing)} pairs without a verdict, {r.units} units")
+    verified, verdicts = verified_pairs(cfg, doc)
+    st3.pairs = sum(len(v) for v in verified.values())
+    stats.append(st3)
+
+    units = step4_units(doc, chunks, verified, m.entity_max_pairs)
+    stats.append(run_units(llm, units, out / "step4.jsonl", workers, parse_step4))
+    stats[-1].pairs = len(entity_pairs(cfg, doc))
+    print(f"  verdicts: {verdicts}")
+    return stats
