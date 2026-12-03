@@ -1,5 +1,10 @@
 # memo-rag-lab: is RAG obsolete?
 
+[![Interactive dashboard: hybrid RAG answered 33 of 40 base questions correctly, MeMo 16](docs/dashboard-preview.png)](https://rohithramesh1991.github.io/memo-rag-lab/)
+
+**[Open the live dashboard](https://rohithramesh1991.github.io/memo-rag-lab/)** to explore every
+chart and compare both systems' answers question by question.
+
 MeMo ("Memory as a Model", [arXiv:2605.15156](https://arxiv.org/abs/2605.15156)) proposes
 replacing retrieval with a small language model fine-tuned to *be* the corpus, queried by a
 larger model in a structured multi-turn protocol. This repository puts that idea next to a
@@ -32,12 +37,12 @@ Brackets: 95% bootstrap intervals over questions. With 20 questions per category
 few points are noise. Every number here is regenerated from saved run artifacts by
 `eval/report.py`; the full tables are in [results/summary.md](results/summary.md).
 
-**Interactive version:** [results/dashboard.html](results/dashboard.html) has every chart with
+**Interactive version:** the [live dashboard](https://rohithramesh1991.github.io/memo-rag-lab/) has every chart with
 hover details and a table view, plus a question explorer that puts RAG's and MeMo's answers to
 each question side by side with the gold answer and evidence, the judge's verdicts, the pages RAG
 retrieved and MeMo's full Executive-memory conversation, before and after the update. It is one
-self-contained file that loads nothing from the network: download it and open it in a browser, or
-serve it with GitHub Pages (GitHub itself shows `.html` files as source).
+self-contained file, [results/dashboard.html](results/dashboard.html), that loads nothing from the
+network; GitHub Pages serves it from this repository (GitHub itself shows `.html` files as source).
 
 ## What was compared
 
