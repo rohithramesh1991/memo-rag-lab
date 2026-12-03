@@ -1,10 +1,11 @@
-"""The report's charts: static PNGs sized for the README and a LinkedIn post (1800 x 1012).
+"""The report's charts: static dark-theme PNGs sized for the README and a LinkedIn post
+(1800 x 1012).
 
-House style: one categorical color per system in a fixed order (RAG blue, MeMo orange,
-closed-book aqua: the first three slots of a palette validated for colour-vision deficiency on
-every pair), thin marks with rounded data ends, hairline grid, text in neutral inks only, a
-legend or direct labels on every chart, and a value label wherever the light orange and aqua
-fall below 3:1 contrast. The tables in results/summary.md are every chart's table view.
+House style: a dark surface matching the dashboard's dark mode, one categorical color per system
+in a fixed order (RAG blue, MeMo orange, closed-book aqua: the dark-mode steps of the first three
+slots of a palette validated for colour-vision deficiency on every pair), thin marks with rounded
+data ends, hairline grid, text in neutral inks only, and a legend or direct value labels on every
+chart. The tables in results/summary.md are every chart's table view.
 """
 
 from __future__ import annotations
@@ -22,15 +23,17 @@ from matplotlib.patches import Patch, Polygon  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 W, H, DPI = 12.0, 6.75, 150
-SURFACE, INK, INK2, GRID, AXIS = "#ffffff", "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-MUTED = "#9c9c9c"
-SYSTEM_COLOR = {"rag": "#257de0", "memo": "#f47230", "closed_book": "#00b894"}
+# Dark theme: the same tokens as the dashboard's dark mode (dashboard_template.html), so the
+# README charts and the interactive dashboard read as one system.
+SURFACE, INK, INK2, GRID, AXIS = "#191919", "#efefef", "#9c9c9c", "#303030", "#474747"
+MUTED = "#777777"
+SYSTEM_COLOR = {"rag": "#338ced", "memo": "#e76624", "closed_book": "#00a888"}
 SYSTEM_NAME = {"rag": "Hybrid RAG", "memo": "MeMo", "closed_book": "Closed-book Sonnet"}
 OUTCOME_STYLE = {  # fill, label ink inside the fill
     "correct": ("#0aac23", "#ffffff"),
     "partial": ("#fbb315", "#0b0b0b"),
     "hallucinated": ("#dc3c3d", "#ffffff"),
-    "abstained": ("#d4d4d4", "#0b0b0b"),
+    "abstained": ("#4a4a4a", "#efefef"),
 }
 OUTCOME_NAME = {
     "correct": "Correct",
