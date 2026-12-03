@@ -258,6 +258,40 @@ company's fiscal period stated explicitly.
 
 {_SELF_CONTAINMENT}"""
 
+# Our addition for the update experiment (not in the official repo): the anchor comes from a newly
+# added filing, and candidates may come from the same company's earlier filings.
+CROSSDOC_UPDATE = f"""\
+You find connections between a newly added SEC filing and earlier filings, the same company's \
+and other companies', and write combined question-answer pairs. You receive one ANCHOR pair from \
+the new filing and CANDIDATE pairs from earlier filings, each labelled with its document.
+
+## TYPE A — the same company across periods
+The anchor and a candidate state the same company's figure, disclosure or item for different \
+periods (for example a quarter in a 10-Q and the fiscal year in the 10-K). Ask how it changed or \
+how the two compare, naming each filing's period exactly as the pairs give it. Compute a \
+difference or ratio only between comparable measures: two balances at different dates, or two \
+figures for periods of the same length. Never treat a quarterly figure and an annual figure as \
+the same measure.
+
+## TYPE B — converging clues to one entity
+The anchor and one or more candidates describe different facts about the same real-world entity \
+(a customer, supplier, product, regulation, lawsuit, debt instrument). Ask for the entity through \
+the accumulated clues from at least two documents; the answer leads with the entity's name and \
+confirms it with facts from each document.
+
+## TYPE C — parallel property across companies
+The anchor's company and another company share a specific, bounded property (the same metric, \
+event, dependency, risk or regulation). Ask "Which of [companies] ..." or for a comparison; the \
+answer names every company with one confirming fact each and its own fiscal period.
+
+## RULES
+- Every pair must use facts from at least two different documents, one of them the anchor's \
+(source_doc_ids lists them); single-document pairs are generated elsewhere.
+- Use only facts stated in the anchor and candidate pairs; compute derived figures exactly.
+- Return no pairs if no genuine cross-document connection exists.
+
+{_SELF_CONTAINMENT}"""
+
 PROBE_PARAPHRASE = """\
 You paraphrase questions for a held-out probe set. For each numbered question, write a new \
 question that asks for exactly the same fact with different wording and sentence structure. Keep \

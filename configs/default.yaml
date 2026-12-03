@@ -122,3 +122,22 @@ memo_protocol:
   adapter: memo-lora-v2/epoch-6        # under paths.models; best of epochs 4-6 on paraphrased probes (2026-12-03)
   merge_adapter: true                  # serve a bf16 model with the LoRA merged in (much faster)
 
+# ---------------------------------------------------------------------------
+# Phase 4: the update experiment and the evaluation harness
+# ---------------------------------------------------------------------------
+memo_update:
+  doc_id: nvda-10q-fy2027q2      # the held-out filing; enters MeMo only through pipelines/memo/update.py
+  run_id: memo-lora-v2-update    # under paths.models; the pre-update adapter (memo_protocol.adapter) is kept
+  epochs: 6                      # passes over new + replay pairs (the chosen base adapter saw 6)
+  replay_ratio: 2.0              # old training pairs replayed per new pair, sampled from train.jsonl
+  crossdoc_anchors: 20           # step 5 anchors from the new filing; candidates from every base document
+  probe_size: 50                 # held-out paraphrases of new pairs (learning); data/memo/probe.jsonl measures forgetting
+  serve_adapter: adapter         # subdirectory served after the update (or epoch-N, chosen on the probes)
+
+evaluation:
+  rag_table_updated: chunks_updated   # the update experiment writes a copy; `chunks` stays the base index
+  judge_workers: 6                    # parallel judge calls
+  correct_threshold: 0.7              # a correctness score at or above this counts as correct
+  bootstrap_samples: 10000
+  confidence: 0.95
+  seed: 42

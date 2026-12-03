@@ -205,3 +205,5 @@ def test_fresh_documents_are_refused(cfg):
     fresh = _doc().model_copy(update={"split": "fresh"})
     with pytest.raises(ValueError, match="not a base document"):
         G.load_doc_chunks(fresh, cfg)
+    with pytest.raises(ValueError, match="not a base document"):
+        G.run_doc_steps(None, fresh, cfg, 1)  # the base pipeline's default

@@ -1,0 +1,274 @@
+{
+  "run_id": "eval-pre-20261203-043040",
+  "phase": "pre",
+  "systems": [
+    "rag",
+    "memo",
+    "closed_book"
+  ],
+  "started": "2026-12-03T04:30:41+00:00",
+  "git": {
+    "commit": "8b74d8b985be6cb2a853bf9f46e3aa97193e810e",
+    "branch": "phase-3-memo",
+    "dirty": true
+  },
+  "question_files": {
+    "D:/LLM_Projects/memo-rag-lab/data/eval_questions.json": "28e2dc82033d60dafa2d00a0cf1466eeba8217ac7f5a541f936ad5f39522070d"
+  },
+  "served": {
+    "rag": {
+      "table": "chunks",
+      "fusion_top_k": 25,
+      "rerank_top_k": 5,
+      "route": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "max_tokens": null
+      }
+    },
+    "memo": {
+      "adapter": "D:\\LLM_Projects\\memo-rag-lab\\models\\memo-lora-v2\\epoch-6",
+      "memo_protocol": {
+        "grounding_turns": 1,
+        "entity_turns": 7,
+        "answer_turns": 8,
+        "dead_end_threshold": 3,
+        "max_sub_questions": 12,
+        "memory_temperature_grounding": 0.1,
+        "memory_temperature_entity": 0.1,
+        "memory_temperature_answer": 0.3,
+        "memory_max_new_tokens": 512,
+        "memory_batch_size": 16,
+        "memory_prompt": "plain",
+        "adapter": "memo-lora-v2/epoch-6",
+        "merge_adapter": true
+      },
+      "routes": {
+        "executive": {
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "max_tokens": null
+        },
+        "executive_final": {
+          "model": "claude-sonnet-5-5",
+          "effort": "low",
+          "max_tokens": null
+        }
+      }
+    },
+    "closed_book": {
+      "route": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "max_tokens": null
+      }
+    }
+  },
+  "config": {
+    "models": {
+      "reasoning": "claude-sonnet-5-5",
+      "bulk": "claude-haiku-5-5",
+      "memory_base": "Qwen/Qwen2.5-3B-Instruct",
+      "embedding": "BAAI/bge-m3",
+      "reranker": "BAAI/bge-reranker-large"
+    },
+    "paths": {
+      "raw_pdfs": "data\\raw_pdfs",
+      "fresh_pdfs": "data\\fresh_pdfs",
+      "parsed": "data\\parsed",
+      "memo_data": "data\\memo",
+      "manifest": "data\\corpus_manifest.yaml",
+      "eval_questions": "data\\eval_questions.json",
+      "dev_questions": "data\\dev_questions.json",
+      "eval_drafts": "data\\eval_drafts",
+      "eval_selection": "data\\eval_selection.yaml",
+      "models": "models",
+      "index": "index",
+      "runs": "results\\runs",
+      "pricing": "configs\\pricing.yaml"
+    },
+    "llm": {
+      "default_max_tokens": 16000,
+      "timeout_s": 600.0,
+      "max_retries": 4,
+      "server_side_fallback": {
+        "beta": "server-side-fallback-2026-07-01",
+        "mode": "default",
+        "models": [
+          "claude-sonnet-5-5"
+        ]
+      },
+      "routes": {
+        "smoke_reasoning": {
+          "model": "claude-sonnet-5-5",
+          "effort": "low",
+          "max_tokens": null
+        },
+        "smoke_bulk": {
+          "model": "claude-haiku-5-5",
+          "effort": "low",
+          "max_tokens": null
+        },
+        "contextualize": {
+          "model": "claude-haiku-5-5",
+          "effort": "low",
+          "max_tokens": 1000
+        },
+        "qa_extract": {
+          "model": "claude-haiku-5-5",
+          "effort": "low",
+          "max_tokens": null
+        },
+        "qa_consolidate": {
+          "model": "claude-haiku-5-5",
+          "effort": "low",
+          "max_tokens": null
+        },
+        "qa_selfcontain": {
+          "model": "claude-haiku-5-5",
+          "effort": "low",
+          "max_tokens": null
+        },
+        "qa_entity": {
+          "model": "claude-haiku-5-5",
+          "effort": "low",
+          "max_tokens": null
+        },
+        "qa_probe": {
+          "model": "claude-haiku-5-5",
+          "effort": "low",
+          "max_tokens": null
+        },
+        "qa_synthesis": {
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "max_tokens": null
+        },
+        "eval_draft": {
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "max_tokens": null
+        },
+        "rag_answer": {
+          "model": "claude-sonnet-5-5",
+          "effort": "low",
+          "max_tokens": null
+        },
+        "executive_final": {
+          "model": "claude-sonnet-5-5",
+          "effort": "low",
+          "max_tokens": null
+        },
+        "executive": {
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "max_tokens": null
+        },
+        "closed_book": {
+          "model": "claude-sonnet-5-5",
+          "effort": "low",
+          "max_tokens": null
+        },
+        "judge": {
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "max_tokens": null
+        }
+      }
+    },
+    "gpu": {
+      "vram_cap_gb": 13.5,
+      "device": 0
+    },
+    "chunking": {
+      "target_tokens": 700,
+      "min_tokens": 600,
+      "max_tokens": 800,
+      "overlap_tokens": 80
+    },
+    "retrieval": {
+      "fusion_top_k": 25,
+      "rerank_top_k": 5,
+      "rrf_k": 60,
+      "table": "chunks",
+      "raw_table": "chunks_raw",
+      "embed_batch_size": 16,
+      "rerank_max_length": 512,
+      "rerank_window_overlap": 0.25,
+      "rerank_batch_size": 32
+    },
+    "lora": {
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "per_device_batch_size": 8,
+      "grad_accum_steps": 2,
+      "learning_rate": 0.0002,
+      "lr_scheduler": "constant_with_warmup",
+      "warmup_ratio": 0.05,
+      "weight_decay": 0.01,
+      "epochs": 3,
+      "max_seq_len": 512,
+      "seed": 42,
+      "save_steps": 200
+    },
+    "memo_protocol": {
+      "grounding_turns": 1,
+      "entity_turns": 7,
+      "answer_turns": 8,
+      "dead_end_threshold": 3,
+      "max_sub_questions": 12,
+      "memory_temperature_grounding": 0.1,
+      "memory_temperature_entity": 0.1,
+      "memory_temperature_answer": 0.3,
+      "memory_max_new_tokens": 512,
+      "memory_batch_size": 16,
+      "memory_prompt": "plain",
+      "adapter": "memo-lora-v2/epoch-6",
+      "merge_adapter": true
+    },
+    "memo_datagen": {
+      "pilot_doc": "nvda-10k-fy2026-financials",
+      "consolidation_max_pairs": 40,
+      "check_max_pairs": 20,
+      "entity_max_pairs": 60,
+      "crossdoc_anchors_per_doc": 20,
+      "crossdoc_candidates": 20,
+      "near_duplicate_cosine": 0.9,
+      "probe_size": 200,
+      "workers": 8,
+      "seed": 42
+    },
+    "memo_update": {
+      "doc_id": "nvda-10q-fy2027q2",
+      "run_id": "memo-lora-v2-update",
+      "epochs": 6,
+      "replay_ratio": 2.0,
+      "crossdoc_anchors": 20,
+      "probe_size": 50,
+      "serve_adapter": "adapter"
+    },
+    "evaluation": {
+      "rag_table_updated": "chunks_updated",
+      "judge_workers": 6,
+      "correct_threshold": 0.7,
+      "bootstrap_samples": 10000,
+      "confidence": 0.95,
+      "seed": 42
+    }
+  },
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.25.0"
+  }
+}

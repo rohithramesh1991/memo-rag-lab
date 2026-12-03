@@ -1,0 +1,74 @@
+{
+  "items": [
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "sh-010",
+      "why": "clear case: judged fully correct",
+      "item": 1
+    },
+    {
+      "run": "eval-post-20261203-094702",
+      "system": "rag",
+      "question_id": "mh-001",
+      "why": "post-update retrieval regression",
+      "item": 2
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "mh-016",
+      "why": "partial abstention, flagged by hallucination v1",
+      "item": 3
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "memo",
+      "question_id": "mh-006",
+      "why": "clear case: judged wrong and hallucinated",
+      "item": 4
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "mh-013",
+      "why": "partial abstention, flagged by hallucination v1",
+      "item": 5
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "memo",
+      "question_id": "sh-001",
+      "why": "unsupported job title caught by the hallucination metric",
+      "item": 6
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "mh-015",
+      "why": "partial abstention, flagged by hallucination v1",
+      "item": 7
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "memo",
+      "question_id": "mh-004",
+      "why": "clear case: judged fully correct",
+      "item": 8
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "mh-017",
+      "why": "partial abstention, flagged by hallucination v1",
+      "item": 9
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "mh-019",
+      "why": "partial abstention, flagged by hallucination v1",
+      "item": 10
+    }
+  ]
+}

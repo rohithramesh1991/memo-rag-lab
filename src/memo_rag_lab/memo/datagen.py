@@ -534,8 +534,10 @@ def entity_pairs(cfg: Config, doc: Doc) -> list[dict]:
     ]
 
 
-def load_doc_chunks(doc: Doc, cfg: Config | None = None) -> list[Chunk]:
-    if doc.split != "base":
+def load_doc_chunks(doc: Doc, cfg: Config | None = None, allow_fresh: bool = False) -> list[Chunk]:
+    """A document's chunks. The fresh filing is refused unless the caller is the update
+    experiment (``allow_fresh``), so it cannot slip into the base training data."""
+    if doc.split != "base" and not allow_fresh:
         raise ValueError(f"{doc.doc_id} is not a base document")
     return load_chunks(doc, cfg or load_config())
 
@@ -545,11 +547,13 @@ def sample(items: list, k: int, seed: int) -> list:
     return items if len(items) <= k else rng.sample(items, k)
 
 
-def run_doc_steps(llm: LLM, doc: Doc, cfg: Config, workers: int) -> list[StepStats]:
+def run_doc_steps(
+    llm: LLM, doc: Doc, cfg: Config, workers: int, allow_fresh: bool = False
+) -> list[StepStats]:
     """Steps 1-4 on one document, resumable (completed units are skipped on rerun)."""
     m = cfg.memo_datagen
     out = gen_dir(cfg, doc.doc_id)
-    chunks = load_doc_chunks(doc, cfg)
+    chunks = load_doc_chunks(doc, cfg, allow_fresh)
     stats = []
 
     units = step1_units(doc, chunks, cfg)

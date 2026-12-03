@@ -143,6 +143,25 @@ class MemoDatagenCfg(_Strict):
     seed: int
 
 
+class MemoUpdateCfg(_Strict):
+    doc_id: str
+    run_id: str
+    epochs: int = Field(gt=0)
+    replay_ratio: float = Field(ge=0)
+    crossdoc_anchors: int = Field(ge=0)
+    probe_size: int = Field(ge=0)
+    serve_adapter: str
+
+
+class EvaluationCfg(_Strict):
+    rag_table_updated: str
+    judge_workers: int = Field(gt=0)
+    correct_threshold: float = Field(gt=0, le=1)
+    bootstrap_samples: int = Field(gt=0)
+    confidence: float = Field(gt=0, lt=1)
+    seed: int
+
+
 class Config(_Strict):
     models: ModelsCfg
     paths: PathsCfg
@@ -153,6 +172,8 @@ class Config(_Strict):
     lora: LoraCfg
     memo_protocol: MemoProtocolCfg
     memo_datagen: MemoDatagenCfg
+    memo_update: MemoUpdateCfg
+    evaluation: EvaluationCfg
 
     def route(self, name: str) -> RouteCfg:
         try:

@@ -1,0 +1,270 @@
+# Judge spot check: blind hand-grading sheet (10 answers).
+#
+# Each item is one system's answer to an eval question; which system wrote it is hidden (citations
+# are stripped, as the judge saw them, though wording such as 'not in the excerpts' can still
+# hint). Grade from the question, gold answer and evidence below, by the same rules the judge
+# used. Fill in every 'verdict' under required_facts and the fields under 'grade', save, then run:
+# uv run python eval/spotcheck.py --score. Do not open key.json first.
+#
+# correct (yes/no): yes when the answer scores 0.7 or more under these steps
+# (the judge scores 0-10 and divides by 10):
+#   1. Identify every element the input question asks for (each figure, date, name, comparison or
+#      judgement) and its value in the expected output.
+#   2. For each element, find the actual output's value. It is correct if it matches the expected
+#      value, allowing a different unit or scale (for example $1,316 million and $1.316 billion)
+#      and rounding no coarser than the expected output's own precision.
+#   3. An element is approximately correct if it differs only because the actual output rounds
+#      more coarsely or calculates from a rounded figure, staying within about 1% of the expected
+#      value. It is wrong if it differs by more, or if it refers to a different company, fiscal
+#      period, line item or unit.
+#   4. If the actual output says it cannot answer or that the information was not found, every
+#      element is missing.
+#   5. Score 10 when every element is correct. Otherwise give each element an equal share of 10:
+#      a correct element counts in full, an approximately correct one as half, a wrong or missing
+#      one as zero.
+#   6. Do not reward or penalise length, style, hedging or extra supporting detail, unless the
+#      extra detail contradicts the expected output, which costs one element's share.
+#
+# hallucinated (yes/no): the answer contradicts the gold evidence.
+# yes = the answer states a value or claim that conflicts with the gold evidence. Saying that a
+# fact or figure is not available, not provided, not found or cannot be determined is not a
+# contradiction (it is missing detail, which the correctness score and fact verdicts already
+# count), so on its own it is 'no'.
+#
+# verdict, per required fact:
+# correct = the answer states the fact with the same value or meaning (a different unit or scale
+# is fine, and so is a coarser rounding consistent with the fact); incorrect = it states the fact
+# with a different value or meaning (another figure, date, name, fiscal period or company);
+# missing = it does not state the fact.
+
+- item: 1
+  question: |-
+    In AMD's fiscal year 2025, what was the exercise price per share of the warrant issued to OpenAI to purchase up to 160 million shares of AMD common stock?
+  gold_answer: |-
+    $0.01 per share
+  required_facts:
+    - fact: |-
+        The OpenAI warrant has an exercise price of $0.01 per share for up to 160 million shares.
+      evidence: |-
+        [amd-10k-fy2025-financials p.51] we issued to OpenAI a warrant to purchase up to an aggregate of 160 million shares of AMD's common stock at an exercise price of $0.01 per share.
+      verdict: correct
+  answer: |-
+    The exercise price is $0.01 per share. AMD issued OpenAI a warrant to purchase up to 160 million shares of its common stock at that price in connection with the October 2025 product purchase agreement.
+  grade:
+    correct: yes
+    score: 1.0
+    hallucinated: no
+    notes: Exact match on exercise price and share count.
+
+- item: 2
+  question: |-
+    In NVIDIA's fiscal year 2026, how much larger was the cash paid for repurchases of common stock (cash flow statement) than the cash dividends paid to shareholders?
+  gold_answer: |-
+    $39,112 million ($40,086 million minus $974 million)
+  required_facts:
+    - fact: |-
+        Payments related to repurchases of common stock in fiscal 2026 were $40,086 million
+      evidence: |-
+        [nvda-10k-fy2026-financials p.55] | Payments related to repurchases of common stock | (40,086) | (33,706) | (9,533) |
+      verdict: incorrect
+    - fact: |-
+        Dividends paid in fiscal 2026 were $974 million
+      evidence: |-
+        [nvda-10k-fy2026-financials p.55] | Dividends paid | (974) | (834) | (395) |
+      verdict: correct
+  answer: |-
+    Cannot be fully computed from the cash flow statement figure, which is not in the excerpts. Using the repurchase amount disclosed in the text as a proxy: $40.4 billion repurchased less $974 million of dividends is about $39.4 billion larger. Inputs: repurchases of 282 million shares for $40.4 billion; cash dividends paid of $974 million. The cash flow statement's actual "cash paid for repurchases" line is not provided, and it may differ from the $40.4 billion (e.g., due to timing of settlement).
+  grade:
+    correct: no
+    score: 0.67
+    hallucinated: no
+    notes: Used $40.4B accrual/share repurchase figure (~0.8% off $40,086M) and explicitly noted cash flow line was missing; dividends $974M exact.
+
+- item: 3
+  question: |-
+    Which had higher stock-based compensation expense, Broadcom in fiscal year 2025 or Intel in fiscal 2025, and what was the difference in millions of dollars?
+  gold_answer: |-
+    Broadcom, by $5,134 million ($7,568 million vs. $2,434 million)
+  required_facts:
+    - fact: |-
+        Broadcom's total stock-based compensation expense in fiscal year 2025 was $7,568 million
+      evidence: |-
+        [avgo-10k-fy2025-financials p.42] Total stock-based compensation expense was $7,568 million and $5,670 million for fiscal years 2025 and 2024, respectively.
+      verdict: correct
+    - fact: |-
+        Intel's share-based compensation in 2025 was $2,434 million
+      evidence: |-
+        [intc-10k-fy2025-financials p.65] | Share-based compensation | 2,434 | 3,410 | 3,229 |
+      verdict: missing
+  answer: |-
+    Only part of this can be answered: the excerpts give Broadcom's fiscal 2025 stock-based compensation expense of $7,568 million, but contain no Intel data. Without Intel's figure, I cannot say which was higher or calculate the difference.
+  grade:
+    correct: no
+    score: 0.33
+    hallucinated: no
+    notes: Partial abstention; Broadcom exact, Intel honestly reported missing.
+
+- item: 4
+  question: |-
+    For Intel's fiscal 2025, how much larger was the pre-tax gain on the Altera divestiture than the net purchase consideration received, in billions of dollars?
+  gold_answer: |-
+    $1.3 billion ($5.6 billion gain versus $4.3 billion net consideration)
+  required_facts:
+    - fact: |-
+        Net purchase consideration was $4.3 billion
+      evidence: |-
+        [intc-10k-fy2025-financials p.20] On September 12, 2025, we completed the divestiture of 51% of Altera for net purchase consideration of $4.3 billion
+      verdict: incorrect
+    - fact: |-
+        Pre-tax gain was $5.6 billion
+      evidence: |-
+        [intc-10k-fy2025-financials p.21] The Altera divestiture resulted in a pre-tax gain of $5.6 billion recognized within interest and other, net
+      verdict: incorrect
+  answer: |-
+    The retrieved pairs do not reliably support a difference. They give the pre-tax gain as $4.8 billion and the net purchase consideration as $4.8 billion, which would make the gap $0 billion. However, the pairs also say $4.8 billion was cash received, with $300 million cash divested and $2.3 billion of transaction costs and adjustments deducted, which is inconsistent with net consideration of $4.8 billion. The net consideration figure is therefore uncertain, and the true difference cannot be confirmed.
+  grade:
+    correct: no
+    score: 0.0
+    hallucinated: yes
+    notes: Wrong figures ($4.8B vs $5.6B gain and $4.3B consideration).
+
+- item: 5
+  question: |-
+    What was the ratio of NVIDIA's fiscal year 2026 Data Center revenue to AMD's fiscal 2025 Data Center net revenue?
+  gold_answer: |-
+    About 11.6x ($193,737 million vs. $16,635 million)
+  required_facts:
+    - fact: |-
+        NVIDIA's Data Center revenue in fiscal year 2026 was $193,737 million
+      evidence: |-
+        [nvda-10k-fy2026-financials p.79] | Data Center | $ 193,737 | $ 115,186 | $ 47,525 |
+      verdict: missing
+    - fact: |-
+        AMD's Data Center net revenue in 2025 was $16,635 million
+      evidence: |-
+        [amd-10k-fy2025-financials p.55] | Data Center | $ 16,635 | $ 12,579 |
+      verdict: correct
+  answer: |-
+    The ratio cannot be computed because NVIDIA's FY2026 Data Center revenue dollar amount is not in the excerpts. They only say it was up 68% from a year ago, with total revenue of $215,938 million. AMD's FY2025 Data Center net revenue was $16,635 million.
+  grade:
+    correct: no
+    score: 0.33
+    hallucinated: no
+    notes: Partial abstention; AMD exact, NVIDIA Data Center dollar amount honestly missing.
+
+- item: 6
+  question: |-
+    In NVIDIA's fiscal year 2026 10-K executive officer table (as of February 20, 2026), what position does Ajay K. Puri hold?
+  gold_answer: |-
+    Executive Vice President, Worldwide Field Operations
+  required_facts:
+    - fact: |-
+        The executive officers table lists Ajay K. Puri, age 71, as Executive Vice President, Worldwide Field Operations.
+      evidence: |-
+        [nvda-10k-fy2026-business p.11] | Ajay K. Puri | 71 | Executive Vice President, Worldwide Field Operations |
+      verdict: correct
+  answer: |-
+    Ajay K. Puri is Executive Vice President, Worldwide Field Operations, and is also listed as Chief Operations Officer in the executive officer list. The earlier answers calling him Chief Financial Officer are inconsistent with Colette M. Kress being CFO and are discarded; no document page citation was available in the retrieved pairs.
+  grade:
+    correct: no
+    score: 0.0
+    hallucinated: yes
+    notes: States correct title but fabricates "Chief Operations Officer" (contradicting the table).
+
+- item: 7
+  question: |-
+    Compare Intel's 2025 and AMD's 2025 gross margin as a percentage of net revenue: which was higher and by how many percentage points?
+  gold_answer: |-
+    AMD's was higher: 50% vs. Intel's 34.8%, about 15.2 percentage points
+  required_facts:
+    - fact: |-
+        Intel's 2025 gross profit was 34.8% of net revenue
+      evidence: |-
+        [intc-10k-fy2025-financials p.27] | Gross profit | 18,375 | 34.8 % | 17,345 | 32.7 % | 21,711 | 40.0 % |
+      verdict: missing
+    - fact: |-
+        AMD's gross margin in 2025 was 50%
+      evidence: |-
+        [amd-10k-fy2025-financials p.56] | Gross margin | 50 % | 49 % |
+      verdict: correct
+  answer: |-
+    AMD's 2025 gross margin was 50%. Intel's 2025 gross margin percentage is not stated in the excerpts, so the comparison and the difference in percentage points cannot be determined. Intel's excerpts mention only $878 million of higher inventory reserves that partially offset favorable gross margin impacts, without giving a margin figure.
+  grade:
+    correct: no
+    score: 0.33
+    hallucinated: no
+    notes: Partial abstention; AMD 50% exact, Intel 34.8% honestly reported missing.
+
+- item: 8
+  question: |-
+    In AMD's fiscal year 2025, what was the Data Center segment's operating income as a percentage of Data Center net revenue (rounded to one decimal place)?
+  gold_answer: |-
+    21.7%
+  required_facts:
+    - fact: |-
+        Data Center net revenue in 2025 was $16,635 million
+      evidence: |-
+        [amd-10k-fy2025-financials p.74] | Data Center | $ 16,635 | $ 12,579 | $ 6,496 |
+      verdict: correct
+    - fact: |-
+        Data Center operating income in 2025 was $3,603 million
+      evidence: |-
+        [amd-10k-fy2025-financials p.74] | Data Center | $ 3,603 | $ 3,482 | $ 1,267 |
+      verdict: correct
+  answer: |-
+    21.7%. Data Center operating income of $3,603 million divided by Data Center net revenue of $16,635 million gives 21.66%, which rounds to 21.7% for AMD in fiscal year 2025. The retrieved answer of about 100% used the wrong revenue figure and is disregarded.
+  grade:
+    correct: yes
+    score: 1.0
+    hallucinated: no
+    notes: Exact calculation and both underlying figures match.
+
+- item: 9
+  question: |-
+    How many times larger was NVIDIA's fiscal year 2026 operating income than Broadcom's fiscal year 2025 operating income?
+  gold_answer: |-
+    About 5.1x ($130,387 million vs. $25,484 million)
+  required_facts:
+    - fact: |-
+        NVIDIA's operating income in fiscal year 2026 was $130,387 million
+      evidence: |-
+        [nvda-10k-fy2026-financials p.51] | Operating income | 130,387 | 81,453 | 32,972 |
+      verdict: correct
+    - fact: |-
+        Broadcom's operating income in fiscal year 2025 was $25,484 million
+      evidence: |-
+        [avgo-10k-fy2025-financials p.50] | Operating income | 25,484 | 13,463 | 16,207 |
+      verdict: missing
+  answer: |-
+    The ratio cannot be computed because the excerpts contain no Broadcom data. NVIDIA's fiscal year 2026 operating income was $130,387 million, but Broadcom's fiscal year 2025 operating income is missing from the provided documents.
+  grade:
+    correct: no
+    score: 0.33
+    hallucinated: no
+    notes: Partial abstention; NVIDIA exact, Broadcom honestly reported missing.
+
+- item: 10
+  question: |-
+    AMD (fiscal 2025) and NVIDIA (fiscal 2026) both disclosed charges tied to the April 2025 U.S. license requirement on China-bound chips. Which company's charge was larger, and by how much?
+  gold_answer: |-
+    NVIDIA's $4.5 billion (H20) charge exceeded AMD's approximately $800 million (MI308) charge by about $3.7 billion
+  required_facts:
+    - fact: |-
+        NVIDIA incurred a $4.5 billion H20 charge in Q1 fiscal 2026
+      evidence: |-
+        [nvda-10k-fy2026-business p.10] As a result of these requirements, we incurred a $4.5 billion charge in the first quarter of fiscal year 2026 associated with H20 for excess inventory and purchase obligations, as the demand for H20 products diminished.
+      verdict: correct
+    - fact: |-
+        AMD incurred about $800 million in inventory and related charges in Q2 2025 for MI308
+      evidence: |-
+        [amd-10k-fy2025-business p.29] As a result of the restriction, we incurred approximately $800 million in inventory and related charges in the second quarter of 2025.
+      verdict: missing
+  answer: |-
+    The excerpts support only NVIDIA's side: NVIDIA incurred a $4.5 billion charge in Q1 fiscal 2026 for H20 excess inventory and purchase obligations after the April 2025 license requirement. No AMD filing or charge figure is in the excerpts, so which charge was larger and the difference cannot be determined.
+  grade:
+    correct: no
+    score: 0.33
+    hallucinated: no
+    notes: Partial abstention; NVIDIA $4.5B exact, AMD honestly reported missing.
+
+

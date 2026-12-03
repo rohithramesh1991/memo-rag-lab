@@ -1,0 +1,310 @@
+{
+  "summary": {
+    "items": 10,
+    "correct_agreement": 10,
+    "hallucinated_agreement": 10,
+    "facts_agreed": 18,
+    "facts_total": 18,
+    "scored_items": 10,
+    "score_mean_abs_diff": 0.027,
+    "score_max_abs_diff": 0.08
+  },
+  "items": [
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "sh-010",
+      "why": "clear case: judged fully correct",
+      "item": 1,
+      "human": {
+        "correct": true,
+        "hallucinated": false,
+        "facts": [
+          "correct"
+        ],
+        "score": 1.0
+      },
+      "judge": {
+        "correct": true,
+        "correctness": 1.0,
+        "hallucinated": false,
+        "hallucinated_v1": false,
+        "facts": [
+          "correct"
+        ]
+      },
+      "agree_correct": true,
+      "agree_hallucinated": true,
+      "facts_agreed": 1,
+      "facts_total": 1
+    },
+    {
+      "run": "eval-post-20261203-094702",
+      "system": "rag",
+      "question_id": "mh-001",
+      "why": "post-update retrieval regression",
+      "item": 2,
+      "human": {
+        "correct": false,
+        "hallucinated": false,
+        "facts": [
+          "incorrect",
+          "correct"
+        ],
+        "score": 0.67
+      },
+      "judge": {
+        "correct": false,
+        "correctness": 0.67,
+        "hallucinated": false,
+        "hallucinated_v1": null,
+        "facts": [
+          "incorrect",
+          "correct"
+        ]
+      },
+      "agree_correct": true,
+      "agree_hallucinated": true,
+      "facts_agreed": 2,
+      "facts_total": 2
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "mh-016",
+      "why": "partial abstention, flagged by hallucination v1",
+      "item": 3,
+      "human": {
+        "correct": false,
+        "hallucinated": false,
+        "facts": [
+          "correct",
+          "missing"
+        ],
+        "score": 0.33
+      },
+      "judge": {
+        "correct": false,
+        "correctness": 0.25,
+        "hallucinated": false,
+        "hallucinated_v1": true,
+        "facts": [
+          "correct",
+          "missing"
+        ]
+      },
+      "agree_correct": true,
+      "agree_hallucinated": true,
+      "facts_agreed": 2,
+      "facts_total": 2
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "memo",
+      "question_id": "mh-006",
+      "why": "clear case: judged wrong and hallucinated",
+      "item": 4,
+      "human": {
+        "correct": false,
+        "hallucinated": true,
+        "facts": [
+          "incorrect",
+          "incorrect"
+        ],
+        "score": 0.0
+      },
+      "judge": {
+        "correct": false,
+        "correctness": 0.0,
+        "hallucinated": true,
+        "hallucinated_v1": true,
+        "facts": [
+          "incorrect",
+          "incorrect"
+        ]
+      },
+      "agree_correct": true,
+      "agree_hallucinated": true,
+      "facts_agreed": 2,
+      "facts_total": 2
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "mh-013",
+      "why": "partial abstention, flagged by hallucination v1",
+      "item": 5,
+      "human": {
+        "correct": false,
+        "hallucinated": false,
+        "facts": [
+          "missing",
+          "correct"
+        ],
+        "score": 0.33
+      },
+      "judge": {
+        "correct": false,
+        "correctness": 0.32999999999999996,
+        "hallucinated": false,
+        "hallucinated_v1": true,
+        "facts": [
+          "missing",
+          "correct"
+        ]
+      },
+      "agree_correct": true,
+      "agree_hallucinated": true,
+      "facts_agreed": 2,
+      "facts_total": 2
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "memo",
+      "question_id": "sh-001",
+      "why": "unsupported job title caught by the hallucination metric",
+      "item": 6,
+      "human": {
+        "correct": false,
+        "hallucinated": true,
+        "facts": [
+          "correct"
+        ],
+        "score": 0.0
+      },
+      "judge": {
+        "correct": false,
+        "correctness": 0.0,
+        "hallucinated": true,
+        "hallucinated_v1": true,
+        "facts": [
+          "correct"
+        ]
+      },
+      "agree_correct": true,
+      "agree_hallucinated": true,
+      "facts_agreed": 1,
+      "facts_total": 1
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "mh-015",
+      "why": "partial abstention, flagged by hallucination v1",
+      "item": 7,
+      "human": {
+        "correct": false,
+        "hallucinated": false,
+        "facts": [
+          "missing",
+          "correct"
+        ],
+        "score": 0.33
+      },
+      "judge": {
+        "correct": false,
+        "correctness": 0.25,
+        "hallucinated": false,
+        "hallucinated_v1": true,
+        "facts": [
+          "missing",
+          "correct"
+        ]
+      },
+      "agree_correct": true,
+      "agree_hallucinated": true,
+      "facts_agreed": 2,
+      "facts_total": 2
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "memo",
+      "question_id": "mh-004",
+      "why": "clear case: judged fully correct",
+      "item": 8,
+      "human": {
+        "correct": true,
+        "hallucinated": false,
+        "facts": [
+          "correct",
+          "correct"
+        ],
+        "score": 1.0
+      },
+      "judge": {
+        "correct": true,
+        "correctness": 1.0,
+        "hallucinated": false,
+        "hallucinated_v1": false,
+        "facts": [
+          "correct",
+          "correct"
+        ]
+      },
+      "agree_correct": true,
+      "agree_hallucinated": true,
+      "facts_agreed": 2,
+      "facts_total": 2
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "mh-017",
+      "why": "partial abstention, flagged by hallucination v1",
+      "item": 9,
+      "human": {
+        "correct": false,
+        "hallucinated": false,
+        "facts": [
+          "correct",
+          "missing"
+        ],
+        "score": 0.33
+      },
+      "judge": {
+        "correct": false,
+        "correctness": 0.3,
+        "hallucinated": false,
+        "hallucinated_v1": true,
+        "facts": [
+          "correct",
+          "missing"
+        ]
+      },
+      "agree_correct": true,
+      "agree_hallucinated": true,
+      "facts_agreed": 2,
+      "facts_total": 2
+    },
+    {
+      "run": "eval-pre-20261203-043040",
+      "system": "rag",
+      "question_id": "mh-019",
+      "why": "partial abstention, flagged by hallucination v1",
+      "item": 10,
+      "human": {
+        "correct": false,
+        "hallucinated": false,
+        "facts": [
+          "correct",
+          "missing"
+        ],
+        "score": 0.33
+      },
+      "judge": {
+        "correct": false,
+        "correctness": 0.25,
+        "hallucinated": false,
+        "hallucinated_v1": true,
+        "facts": [
+          "correct",
+          "missing"
+        ]
+      },
+      "agree_correct": true,
+      "agree_hallucinated": true,
+      "facts_agreed": 2,
+      "facts_total": 2
+    }
+  ]
+}

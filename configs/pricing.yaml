@@ -18,10 +18,13 @@ anthropic:
       - {max_prompt_tokens: 100000, input: 0.10, output: 0.50, cache_write_5m: 0.125, cache_write_1h: 0.20, cache_read: 0.01}
       - {max_prompt_tokens: null, input: 0.50, output: 2.50, cache_write_5m: 0.625, cache_write_1h: 1.00, cache_read: 0.05}
 
-# Local compute pricing. These are placeholders to set before Phase 4 reporting.
+# Local compute pricing, set by the user on 2026-12-03 for the Phase 5 report.
+# Run summaries written before that date stored dollar figures at the old placeholders
+# ($0.15/kWh, $0.40/h); the report recomputes energy and cloud-equivalent cost from the stored
+# energy_kwh and wall_s with these rates.
 local_compute:
-  confirmed: false
-  gpu_board_power_w: 150         # RTX 3080 Ti Laptop; replace with sampled nvidia-smi power draw
-  electricity_usd_per_kwh: 0.15  # set to your tariff
-  cloud_gpu_usd_per_hour: 0.40   # comparable 16-24 GB cloud GPU; record provider and date when set
-  cloud_gpu_reference: "TBD"
+  confirmed: true
+  gpu_board_power_w: 150         # dry-run estimates only; reported energy uses the sampled nvidia-smi draw (130-138 W mean in training)
+  electricity_usd_per_kwh: 0.33  # the user's UK tariff, about GBP 0.26/kWh
+  cloud_gpu_usd_per_hour: 0.35   # RTX 3080 Ti / A10G-class cloud GPU, rate provided by the user
+  cloud_gpu_reference: "RTX 3080 Ti / A10G-class cloud GPU at $0.35/h, user-provided rate, set 2026-12-03"
